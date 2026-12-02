@@ -2865,8 +2865,17 @@ document.documentElement.classList.add("js");
     var trades = [];
     for (var g in byGroup) {
       var b = byGroup[g];
-      if (b.algoIn > 0 && b.fqOut > 0 && b.algoOut === 0) trades.push({ t: b.t, side: "buy", algo: b.algoIn / 1e6, fq: b.fqOut / 1e6, addr: b.sender || b.receiver });
-      else if (b.fqIn > 0 && b.algoOut > 0 && b.fqOut === 0) trades.push({ t: b.t, side: "sell", algo: b.algoOut / 1e6, fq: b.fqIn / 1e6, addr: b.sender || b.receiver });
+      // net direction: positive algo = user paid algo; positive fq = user paid falqbit
+      var netAlgo = b.algoIn - b.algoOut;
+      var netFq = b.fqIn - b.fqOut;
+      // require meaningful net movement (ignore dust/fees) and opposite signs (one in, one out)
+      if (netAlgo > 1000 && netFq < -1000) {
+        // user paid ALGO, received FALQBIT net: BUY
+        trades.push({ t: b.t, side: "buy", algo: netAlgo / 1e6, fq: (-netFq) / 1e6, addr: b.sender || b.receiver });
+      } else if (netFq > 1000 && netAlgo < -1000) {
+        // user paid FALQBIT, received ALGO net: SELL
+        trades.push({ t: b.t, side: "sell", algo: (-netAlgo) / 1e6, fq: netFq / 1e6, addr: b.sender || b.receiver });
+      }
     }
     return trades;
   }
