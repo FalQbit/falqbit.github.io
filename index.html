@@ -2751,7 +2751,8 @@ document.documentElement.classList.add("js");
   var PC_RAW = null, PC_RANGE = 7, PC_LOAD = null;
   function loadPrice() {
     var PFX = "CEQH5WNK3VFUVGZ6WET7GO2JLZVYY7BDPCN74LGWEUWC5WCMPYU7M7VCIA";
-    var since = new Date(Date.now() - 30 * 86400000).toISOString();
+    // fetch all trades since launch so the "ALL" view has the complete history on first click
+    var since = LAUNCH_ISO;
     var seen = {};
     PC_LOAD = Date.now(); var mine = PC_LOAD;
     function page(next, acc) {
