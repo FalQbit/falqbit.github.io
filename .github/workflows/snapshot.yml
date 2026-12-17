@@ -10,6 +10,7 @@ on:
       - 'falqbit-config.json'
       - 'scripts/airdrop-snapshot.js'
       - 'scripts/referrals-snapshot.js'
+      - 'scripts/market-snapshot.js'
       - '.github/workflows/snapshot.yml'
 
 permissions:
@@ -39,6 +40,10 @@ jobs:
         run: node scripts/referrals-snapshot.js
         continue-on-error: true
 
+      - name: Fetch market snapshot
+        run: node scripts/market-snapshot.js
+        continue-on-error: true
+
       - name: Commit snapshots
         run: |
           git config user.name "FalqBit Snapshot Bot"
@@ -46,11 +51,13 @@ jobs:
           mkdir -p /tmp/snap
           cp airdrop-snapshot.json /tmp/snap/airdrop-snapshot.json 2>/dev/null || true
           cp referrals-snapshot.json /tmp/snap/referrals-snapshot.json 2>/dev/null || true
+          cp market-snapshot.json /tmp/snap/market-snapshot.json 2>/dev/null || true
           git fetch origin main
           git reset --hard origin/main
           cp /tmp/snap/airdrop-snapshot.json airdrop-snapshot.json 2>/dev/null || true
           cp /tmp/snap/referrals-snapshot.json referrals-snapshot.json 2>/dev/null || true
-          git add airdrop-snapshot.json referrals-snapshot.json 2>/dev/null || true
+          cp /tmp/snap/market-snapshot.json market-snapshot.json 2>/dev/null || true
+          git add airdrop-snapshot.json referrals-snapshot.json market-snapshot.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes vs remote"
             exit 0
