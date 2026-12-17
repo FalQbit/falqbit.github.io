@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-12-17T21:45:00Z",
+  "launch": "2026-11-02T00:00:00Z",
+  "swaps": [],
+  "trades": [],
+  "daily": [],
+  "cumulative": { "total_tx": 0, "buys": 0, "sells": 0, "vol": 0, "unique_unlocked": 0 },
+  "_note": "Placeholder — real data populated by GitHub Actions within 5 min."
+}
