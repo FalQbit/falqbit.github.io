@@ -372,94 +372,52 @@ ul.refs li:last-child{border-bottom:0}
   var STATES = {};    // addr -> state
   var PAID = {};      // addr -> {amount, t}
 
+  // Read from pre-computed snapshot (updated every 5 min by GitHub Actions).
+  // This means: ZERO calls to the indexer from the browser → no rate-limit possible.
   function load() {
-    var startT = Date.parse(A.start) / 1000;
-    var afterTimeIso = new Date(startT * 1000).toISOString();
-
-    // SERIAL queries (not parallel) — reduces peak indexer load, less likely to rate-limit
-    var url1 = IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000";
-    var url2 = IDX + "/v2/accounts/" + NET.pool + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000";
-    var url3 = IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000";
-
-    // Chain them one after another with tiny gaps between
-    pageAll(url1, 5000)
-      .then(function (r1) {
-        return new Promise(function (ok) { setTimeout(function () { ok(r1); }, 150); });
+    var cacheBuster = Math.floor(Date.now() / 60000); // 1-minute cache buster
+    fetch("./airdrop-snapshot.json?v=" + cacheBuster, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("snapshot " + r.status);
+        return r.json();
       })
-      .then(function (r1) {
-        return pageAll(url2, 5000).then(function (r2) { return [r1, r2]; });
+      .then(function (snap) {
+        // Translate snapshot into the data shape the renderers expect
+        BUYS = snap.buys.map(function (b) {
+          return {
+            addr: b.addr,
+            amount: b.amount,
+            t: b.t,
+            txid: b.txid,
+            matchAmt: b.match_amount
+          };
+        });
+        snap.buys.forEach(function (b) {
+          STATES[b.addr] = {
+            bal: b.balance !== null ? b.balance / MICRO : null,
+            below: b.below,
+            firstReceivedAt: b.first_received_at,
+            holdStart: b.t
+          };
+          if (b.paid) {
+            PAID[b.addr] = { amount: b.paid_amount, t: b.paid_at, to: b.addr };
+          }
+        });
+
+        renderStats();
+        renderActivity();
+
+        // Show last-updated timestamp
+        var updated = new Date(snap.updated_at);
+        var ago = Math.floor((Date.now() - updated.getTime()) / 60000);
+        var agoText = ago < 1 ? "just now" : ago === 1 ? "1 minute ago" : ago + " minutes ago";
+        var stampEl = document.getElementById("snapshot-stamp");
+        if (stampEl) stampEl.textContent = "Last updated " + agoText + " · refreshes every 5 min";
       })
-      .then(function (arr) {
-        return new Promise(function (ok) { setTimeout(function () { ok(arr); }, 150); });
-      })
-      .then(function (arr) {
-        return pageAll(url3, 5000).then(function (r3) { return [arr[0], arr[1], r3]; });
-      })
-      .then(function (res) {
-      // Merge and dedupe candidate pool-outbound txns
-      var raw = (res[0] || []).concat(res[1] || []);
-      var seenTx = {};
-      var merged = [];
-      raw.forEach(function (t) {
-        var k = t.id || JSON.stringify([t.sender, t["round-time"], (t["asset-transfer-transaction"]||{}).amount]);
-        if (seenTx[k]) return;
-        seenTx[k] = 1;
-        merged.push(t);
+      .catch(function (e) {
+        console.error(e);
+        $("loading").innerHTML = '<div style="padding:16px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.3);border-radius:10px;color:var(--red)">⚠️ Snapshot unavailable. The scheduled refresh runs every 5 min — try again shortly. Your data is safe on-chain.</div>';
       });
-      var extracted = extractPoolBuys(merged);
-
-      // Keep only buys at/after airdrop start
-      extracted = extracted.filter(function (x) { return x.t >= startT; });
-
-      // For each receiver, keep only the EARLIEST buy from the pool in this window
-      var earliestByAddr = {};
-      extracted.forEach(function (x) {
-        if (!earliestByAddr[x.addr] || x.t < earliestByAddr[x.addr].t) earliestByAddr[x.addr] = x;
-      });
-
-      // Collect payouts
-      (res[2] || []).forEach(function (t) {
-        var ax = t["asset-transfer-transaction"];
-        if (!ax || ax["asset-id"] !== NET.asset_id || t.sender !== NET.rewards) return;
-        var note = decodeNote(t.note || "");
-        if (note.indexOf(A.payout_note_prefix) !== 0) return;
-        var addr = note.slice(A.payout_note_prefix.length).trim();
-        if (!/^[A-Z2-7]{58}$/.test(addr)) return;
-        PAID[addr] = { amount: ax.amount, t: t["round-time"], to: ax.receiver };
-      });
-
-      // Convert to BUYS candidates (we still need to confirm "first-time" by checking wallet history)
-      BUYS = Object.keys(earliestByAddr).map(function (a) { return earliestByAddr[a]; });
-
-      // DO NOT render stats yet — the list hasn't been filtered to true first-time buyers.
-      // Rendering now would show inflated numbers until loadStates completes and we re-filter.
-      // Keep the "…" placeholder until the pipeline settles.
-      return loadStates();
-    }).then(function () {
-      // After checking states, keep only confirmed first-time buyers.
-      // Rule: the wallet's EARLIEST non-zero FALQBIT receive must be at or after the airdrop start.
-      // (Opt-in before the airdrop is fine — what matters is never having held tokens before.)
-      BUYS = BUYS.filter(function (b) {
-        var st = STATES[b.addr];
-        if (!st) return false;
-        if (st.firstReceivedAt === null) return false;
-        return st.firstReceivedAt >= startT;
-      });
-      // Apply cap: the match amount is min(bought, cap)
-      BUYS.forEach(function (b) {
-        b.matchAmt = Math.min(b.amount, A.cap_per_wallet * MICRO);
-      });
-      // Newest first for display
-      BUYS.sort(function (x, y) { return y.t - x.t; });
-      renderStats();
-      renderActivity();
-    }).catch(function (e) {
-      console.error(e);
-      var isRate = String(e && e.message || "").indexOf("rate-limit") >= 0;
-      $("loading").innerHTML = isRate
-        ? '<div style="padding:16px;background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.3);border-radius:10px;color:var(--amber)">⏳ The on-chain indexer is rate-limiting — too many queries from your network. <b>Wait ~1 minute</b> and refresh. (Data is cached locally and will reload automatically.)</div>'
-        : '<div style="padding:16px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.3);border-radius:10px;color:var(--red)">⚠️ The chain indexer is temporarily unreachable. Try again in a minute — your data is safe on-chain.</div>';
-    });
   }
 
   function loadStates() {
