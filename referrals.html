@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FALQBIT Referrals</title>
-<meta name="description" content="Invite a friend to FALQBIT. They unlock with Falcon-1024, buy and hold 1M — both sides earn 250K each. First 500 referrals only, verified on-chain.">
+<meta name="description" content="Invite a friend to FALQBIT. They unlock with Falcon-1024, buy and hold 1M for 3 days — both sides earn 250K each, auto-paid per wallet. Stackable with the First Buy Match airdrop. First 500 referrals only, verified on-chain.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -143,6 +143,7 @@ ul.refs li:last-child{border-bottom:0}
     <a class="brand" href="./"><img src="./icon.png" alt="">FALQBIT</a>
     <nav class="pages" aria-label="Pages">
       <a href="./">Home</a>
+      <a href="./#airdrop">Airdrop</a>
       <a href="./app.html">App</a>
       <a href="./unlock.html">Unlock</a>
     </nav>
@@ -150,21 +151,44 @@ ul.refs li:last-child{border-bottom:0}
 
   <p class="eyebrow">Referral program</p>
   <h1 class="hero">Invite. Hold. <em>Earn.</em></h1>
-  <p class="lede">Share your link. When someone new unlocks FALQBIT through the quantum gate, buys at least <b>1,000,000</b> and holds it for <b>7 days without selling</b>, <b>both of you earn 250,000 FALQBIT each</b> — paid every Friday from the public Rewards account. <b>First 500 referrals only.</b></p>
+  <p class="lede">Share your link. When someone new unlocks FALQBIT through the quantum gate, buys at least <b>1,000,000</b> and holds it for <b>3 days without selling</b>, <b>both of you earn 250,000 FALQBIT each</b> — auto-paid per wallet from the public Rewards account, no weekly batches. <b>First 500 referrals only.</b> Stackable with the <a href="./#airdrop">First Buy Match</a> airdrop.</p>
 
   <div class="strip">
     <div class="sbox amber"><p class="k">Spots left</p><b id="s-spots">…</b><span id="s-spots-sub">of 500 total</span></div>
     <div class="sbox"><p class="k">Invited total</p><b id="s-invited">…</b><span>wallets invited via a link</span></div>
-    <div class="sbox"><p class="k">Qualifying now</p><b id="s-qual">…</b><span>holding 1M · 7-day clock</span></div>
+    <div class="sbox"><p class="k">Qualifying now</p><b id="s-qual">…</b><span>holding 1M · 3-day clock</span></div>
     <div class="sbox"><p class="k">Paid</p><b id="s-paid">…</b><span id="s-paid-amt">—</span></div>
-    <div class="sbox"><p class="k" id="s-cd-k">Next payout</p><b id="s-cd" class="tick" style="font-size:20px;padding-top:4px">…</b><span id="s-cd-s">every Friday</span></div>
+    <div class="sbox"><p class="k" id="s-cd-k">Payout mode</p><b id="s-cd" class="tick" style="font-size:20px;padding-top:4px">Auto</b><span id="s-cd-s">per wallet · after 3-day hold</span></div>
   </div>
+
+  <aside class="stack-box" aria-label="Stackable with airdrop">
+    <div class="sb-icon" aria-hidden="true">🎁</div>
+    <div class="sb-body">
+      <p class="sb-eyebrow"><span class="sb-live"></span>New · stackable bonus</p>
+      <h3>Referrals stack with the <em>First Buy Match</em> airdrop</h3>
+      <p>Your friend is a first-time FALQBIT buyer? They receive an <b>equal-amount airdrop</b> on top of the <b>250K referral bonus</b> — both from the same 3-day hold. You both win more.</p>
+    </div>
+    <a href="./#airdrop" class="btn" style="padding:10px 16px;font-size:13px">See the airdrop →</a>
+  </aside>
+  <style>
+    .stack-box{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:14px;
+      background:linear-gradient(135deg,rgba(63,224,208,.09),rgba(156,144,255,.09));
+      border:1px solid rgba(63,224,208,.4);flex-wrap:wrap}
+    .sb-icon{font-size:32px;flex:none}
+    .sb-body{flex:1;min-width:220px}
+    .sb-body h3{font-size:17px;margin:4px 0 6px}
+    .sb-body h3 em{font-style:normal;color:var(--cyan)}
+    .sb-body p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .sb-body p b{color:var(--fg)}
+    .sb-eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin:0}
+    .sb-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:pulse 1.5s ease-in-out infinite}
+  </style>
 
   <div class="steps">
     <article class="step">
       <span class="n">HOW IT WORKS</span>
       <h3>Share your link</h3>
-      <p>Every unlocked holder with <b>1M+ FALQBIT held 7+ days</b> gets a personal invite link. Your friend opens it, unlocks with Falcon-1024 and buys FALQBIT — the referral is recorded <b>on-chain</b>, inside the unlock itself. No sign-ups, no cookies, no trust needed.</p>
+      <p>Every unlocked holder with <b>1M+ FALQBIT held 3+ days</b> gets a personal invite link. Your friend opens it, unlocks with Falcon-1024 and buys FALQBIT — the referral is recorded <b>on-chain</b>, inside the unlock itself. No sign-ups, no cookies, no trust needed.</p>
       <p>Make sure your friend opens <b>your link before unlocking</b> — the invite is written into the unlock transaction and can't be added afterwards.</p>
       <span class="lock">Min. 1,000,000 FALQBIT to refer</span>
     </article>
@@ -175,18 +199,18 @@ ul.refs li:last-child{border-bottom:0}
         <div><span>Friend is new to FALQBIT</span><b>required</b></div>
         <div><span>Falcon-1024 unlock</span><b>required</b></div>
         <div><span>Friend buys &amp; holds</span><b>1,000,000+</b></div>
-        <div><span>Holds without selling</span><b>7 days</b></div>
+        <div><span>Holds without selling</span><b>3 days</b></div>
         <div><span>Referrer reward</span><b>250,000</b></div>
         <div><span>Friend reward</span><b>250,000</b></div>
         <div><span>Max paid referrals</span><b>10 / wallet</b></div>
         <div><span>Invites per friend</span><b>1 only</b></div>
       </div>
-      <p>Every condition is verified on-chain before payout. If the balance dips below 1M, the 7-day clock restarts.</p>
+      <p>Every condition is verified on-chain before payout. If the balance dips below 1M, the 3-day clock restarts.</p>
     </article>
     <article class="step">
-      <span class="n">PAYOUT FRIDAY</span>
-      <h3>Paid weekly, on-chain</h3>
-      <p>Valid referrals are paid <b>every Friday</b> from the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>, so every payment can be checked by anyone.</p>
+      <span class="n">AUTO PAYOUT</span>
+      <h3>Paid per wallet, on-chain</h3>
+      <p>Valid referrals are paid <b>automatically, per wallet</b>, as soon as the 3-day hold completes — straight from the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. No weekly batches. Every payment can be checked by anyone.</p>
       <p><b>Limited program:</b> first <b>500 referrals</b> — when they're gone, they're gone. Hard stop on <b id="p-end">Feb 28, 2027</b> either way.</p>
       <span class="lock amber" id="p-spots-lock">… of 500 spots remaining</span>
     </article>
@@ -218,7 +242,7 @@ ul.refs li:last-child{border-bottom:0}
   </div>
 
   <div class="lb">
-    <h3>Live activity · 7-day hold clock</h3>
+    <h3>Live activity · 3-day hold clock</h3>
     <p class="sub">Every invited wallet and its clock, straight from the chain.</p>
     <div id="loading"><span class="spin"></span>Reading the chain…</div>
     <ul class="refs" id="act-list"></ul>
@@ -280,7 +304,7 @@ ul.refs li:last-child{border-bottom:0}
     load();
   }).catch(function () { $("loading").innerHTML = "Could not load program config."; });
 
-  /* countdown: before start → counts to start; after → counts to next Friday 00:00 UTC */
+  /* countdown: before start → counts to start; after start → shows "Auto per wallet" (no batches) */
   function startCountdown() {
     function tick() {
       var now = Date.now();
@@ -294,12 +318,9 @@ ul.refs li:last-child{border-bottom:0}
         $("s-cd").textContent = "Ended";
         $("s-cd-s").textContent = "thank you!";
       } else {
-        var d = new Date();
-        var add = (5 - d.getUTCDay() + 7) % 7; if (!add) add = 7;
-        var fr = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + add);
-        $("s-cd-k").textContent = "Next payout";
-        $("s-cd").textContent = fmtCd(fr - now);
-        $("s-cd-s").textContent = "every Friday";
+        $("s-cd-k").textContent = "Payout mode";
+        $("s-cd").textContent = "Auto";
+        $("s-cd-s").textContent = "per wallet · after 3-day hold";
       }
     }
     tick(); setInterval(tick, 1000);
@@ -382,7 +403,7 @@ ul.refs li:last-child{border-bottom:0}
   }
 
   /* replay FALQBIT transfers to find, for each referred account, the moment its balance
-     last rose to >= min and stayed there — that moment + 7 days is the payout time */
+     last rose to >= min and stayed there — that moment + hold_days is the payout time */
   function accountState(addr) {
     var min = R.min_referred * MICRO;
     return Promise.all([
@@ -466,7 +487,7 @@ ul.refs li:last-child{border-bottom:0}
     var paidAmt = Object.keys(PAID_REFERRER).length * REWARD_R + Object.keys(PAID_REFERRED).length * REWARD_F;
     // total invited = unique referrals recorded on-chain (via ?ref= in unlocks)
     var invited = REFS.length;
-    // qualifying now = referrals whose friend is above 1M but hasn't yet completed 7 days
+    // qualifying now = referrals whose friend is above 1M but hasn't yet completed the hold period
     var qualifying = 0;
     REFS.forEach(function (r) {
       if (PAID_REFERRER[r.referred] || PAID_REFERRED[r.referred]) return;
@@ -494,7 +515,7 @@ ul.refs li:last-child{border-bottom:0}
     if (st.qualStart === null) return { k: "low", label: "below 1M — clock stopped", pct: 0 };
     var now = Math.floor(Date.now() / 1000);
     var held = now - st.qualStart, need = R.hold_days * 86400;
-    if (held >= need) return { k: "wait", label: "qualified — next Friday payout", pct: 100 };
+    if (held >= need) return { k: "wait", label: "qualified — auto-payout shortly", pct: 100 };
     var days = Math.floor(held / 86400);
     return { k: "qual", label: "holding 1M+", pct: Math.round(held / need * 100), days: days, left: need - held, until: (st.qualStart + need) * 1000 };
   }
@@ -516,7 +537,7 @@ ul.refs li:last-child{border-bottom:0}
       var s = statusOf(r);
       var ring, sub;
       if (s.k === "paid") { ring = ringHtml("done", 100, "✓"); sub = '<div class="rsub paid">both sides paid · +' + fmt(REWARD_R + REWARD_F) + "</div>"; }
-      else if (s.k === "half") { ring = ringHtml("done", 50, "½"); sub = '<div class="rsub paid">one side paid — other coming next Friday</div>'; }
+      else if (s.k === "half") { ring = ringHtml("done", 50, "½"); sub = '<div class="rsub paid">one side paid — other coming shortly</div>'; }
       else if (s.k === "qual") {
         ring = ringHtml("live", s.pct, s.days + "/" + R.hold_days);
         sub = '<div class="rsub qual"><span class="livedot"></span>holding 1M+ · <span class="tick" id="live-' + i + '">…</span> to payout</div>';
@@ -625,11 +646,11 @@ ul.refs li:last-child{border-bottom:0}
     accountState(a).then(function (st) {
       var el = $("gen-st"); if (!el) return;
       if (st.bal === null) { el.className = "st warn"; el.textContent = "Couldn't check your balance right now — the link still works."; return; }
-      if (st.bal * MICRO < min) { el.className = "st warn"; el.textContent = "You hold " + fmt(st.bal) + " FALQBIT — you need 1,000,000+ held for 7 days for your referrals to pay out."; return; }
+      if (st.bal * MICRO < min) { el.className = "st warn"; el.textContent = "You hold " + fmt(st.bal) + " FALQBIT — you need 1,000,000+ held for " + R.hold_days + " days for your referrals to pay out."; return; }
       var now = Math.floor(Date.now() / 1000);
       var heldDays = st.qualStart ? Math.floor((now - st.qualStart) / 86400) : 0;
       if (heldDays >= R.hold_days) { el.className = "st ok"; el.textContent = "Eligible ✓ — 1M+ held for " + heldDays + " days. Share away!"; }
-      else { el.className = "st warn"; el.textContent = "You hold 1M+ but for " + heldDays + " day" + (heldDays === 1 ? "" : "s") + " so far — " + (R.hold_days - heldDays) + " more to go. The link already works; payouts need the 7 days."; }
+      else { el.className = "st warn"; el.textContent = "You hold 1M+ but for " + heldDays + " day" + (heldDays === 1 ? "" : "s") + " so far — " + (R.hold_days - heldDays) + " more to go. The link already works; payouts need the " + R.hold_days + " days."; }
     });
   }
 
@@ -656,7 +677,7 @@ ul.refs li:last-child{border-bottom:0}
       if (asReferred.length) roles.push('<span class="pill f">friend (1)</span>');
       if (!roles.length) roles.push('<span class="pill no">no activity yet</span>');
 
-      // 2. aggregate counts and prepare live countdowns for each friend still in the 7-day hold
+      // 2. aggregate counts and prepare live countdowns for each friend still in the hold period
       var pR = 0, pF = 0, qR = 0;  // paid-as-referrer, paid-as-friend, qualifying-not-yet-paid
       var rows = [];
       var liveTimers = []; // ids + deadlines to tick every second
@@ -668,13 +689,13 @@ ul.refs li:last-child{border-bottom:0}
         var st = STATES[r.referred];
         var status;
         if (paidR && paidF) status = '<span class="pill r">both sides paid</span>';
-        else if (paidR || paidF) status = '<span class="pill f">partially paid · other side next Friday</span>';
+        else if (paidR || paidF) status = '<span class="pill f">partially paid · other side coming shortly</span>';
         else if (!st) status = '<span class="pill">checking…</span>';
         else if (st.below || st.qualStart === null) status = '<span class="pill no">friend below 1M — clock stopped</span>';
         else {
           var held = Math.floor(Date.now() / 1000) - st.qualStart;
           var need = R.hold_days * 86400;
-          if (held >= need) { status = '<span class="pill r">qualified ✓ — next Friday payout</span>'; qR++; }
+          if (held >= need) { status = '<span class="pill r">qualified ✓ — auto-payout shortly</span>'; qR++; }
           else {
             var liveId = "aud-live-" + idx;
             var untilMs = (st.qualStart + need) * 1000;
@@ -709,11 +730,11 @@ ul.refs li:last-child{border-bottom:0}
           else {
             var frState = STATES[a];
             if (!frState) friendStatusLine = '<dd class="muted">checking…</dd>';
-            else if (frState.below || frState.qualStart === null) friendStatusLine = '<dd class="bad">below 1M — clock stopped. Buy back to 1M+ to restart the 7-day clock.</dd>';
+            else if (frState.below || frState.qualStart === null) friendStatusLine = '<dd class="bad">below 1M — clock stopped. Buy back to 1M+ to restart the ' + R.hold_days + '-day clock.</dd>';
             else {
               var fHeld = Math.floor(Date.now() / 1000) - frState.qualStart;
               var fNeed = R.hold_days * 86400;
-              if (fHeld >= fNeed) friendStatusLine = '<dd class="up">qualified ✓ — next Friday payout</dd>';
+              if (fHeld >= fNeed) friendStatusLine = '<dd class="up">qualified ✓ — auto-payout shortly</dd>';
               else {
                 var fUntil = (frState.qualStart + fNeed) * 1000;
                 liveTimers.push({ id: "aud-friend-live", until: fUntil });
