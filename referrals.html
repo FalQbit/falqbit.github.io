@@ -311,6 +311,7 @@ ul.refs li:last-child{border-bottom:0}
     .nt-title{fill:#E8ECF6;font:600 11px var(--mono);letter-spacing:.06em}
     .nt-row{fill:#A9B4D0;font:500 10.5px var(--mono);letter-spacing:.04em}
     .nt-val{fill:#3FE0D0;font:600 10.5px var(--mono)}
+    .nt-cta{fill:#3FE0D0;font:600 10.5px var(--mono);letter-spacing:.08em}
     .star{fill:rgba(169,180,208,.18)}
     .star-med{fill:rgba(169,180,208,.4)}
     .star-bright{fill:rgba(63,224,208,.65);filter:url(#ng-glow)}
@@ -918,19 +919,60 @@ ul.refs li:last-child{border-bottom:0}
     p.innerHTML = ph;
   }
 
+  // Touch-vs-mouse distinction: a mouse click is preceded by mouseenter on the same node.
+  // A touch tap fires click without any mouseenter (or the enter + click happen too close together).
+  var LAST_HOVER_ADDR = null;
+  var MOBILE_TAPPED = null; // addr of the node currently showing a tap-triggered tooltip
+
   function attachNodeHover() {
     var nodes = document.querySelectorAll('.nn-group');
     nodes.forEach(function (el) {
-      el.onmouseenter = function () { showNodeTip(el.getAttribute('data-addr')); };
-      el.onmouseleave = function () { hideNodeTip(); };
-      el.onclick = function () {
+      el.onmouseenter = function () {
+        LAST_HOVER_ADDR = el.getAttribute('data-addr');
+        showNodeTip(LAST_HOVER_ADDR);
+      };
+      el.onmouseleave = function () {
+        // On touch devices mouseleave can fire right after tap — only hide if no mobile tap is active
+        if (!MOBILE_TAPPED) {
+          LAST_HOVER_ADDR = null;
+          hideNodeTip();
+        }
+      };
+      el.onclick = function (ev) {
         var addr = el.getAttribute('data-addr');
-        if (addr) window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+        if (!addr) return;
+        // If we hovered this node first (mouse user), click opens Lora directly
+        if (LAST_HOVER_ADDR === addr && !MOBILE_TAPPED) {
+          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+          return;
+        }
+        // Otherwise it's a touch tap
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (MOBILE_TAPPED === addr) {
+          // Second tap on the same node → open Lora
+          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+          MOBILE_TAPPED = null;
+          hideNodeTip();
+        } else {
+          // First tap → show tooltip (including a Tap-again hint)
+          MOBILE_TAPPED = addr;
+          showNodeTip(addr, true);
+        }
       };
     });
   }
+  // Tap/click outside any node closes the mobile tooltip
+  document.addEventListener('click', function (ev) {
+    if (!MOBILE_TAPPED) return;
+    var inside = ev.target && (ev.target.closest && ev.target.closest('.nn-group'));
+    if (!inside) {
+      MOBILE_TAPPED = null;
+      hideNodeTip();
+    }
+  }, true);
 
-  function showNodeTip(addr) {
+  function showNodeTip(addr, isMobileTap) {
     var n = NET_GRAPH.nodes[addr]; if (!n) return;
     var tip = $("net-tooltip"); if (!tip) return;
     // details for this node
@@ -945,23 +987,30 @@ ul.refs li:last-child{border-bottom:0}
                     : n.status === "low"  ? "BELOW 1M — CLOCK STOPPED"
                     : n.status === "half" ? "PARTIALLY PAID"
                     : "REFERRER · NO REWARDS YET";
-    var tx = n.x + 20, ty = n.y - 70;
-    if (tx + 220 > NET_W) tx = n.x - 240;
-    if (ty < 10) ty = n.y + 20;
     var rows = [];
     rows.push({ k: "Status", v: statusLabel });
     if (refersCount > 0) rows.push({ k: "Referrals made", v: refersCount + " / 10" });
     if (refsInHold > 0) rows.push({ k: "In hold", v: refsInHold });
     if (refsPaid > 0) rows.push({ k: "Paid out", v: refsPaid });
     if (invitedBy) rows.push({ k: "Invited by", v: short(invitedBy) });
-    var h = 36 + rows.length * 16;
-    var w = 220;
+    var w = 240;
+    // Extra line for mobile tap hint
+    var hintH = isMobileTap ? 22 : 0;
+    var h = 36 + rows.length * 16 + hintH + 6;
+    var tx = n.x + 20, ty = n.y - (h + 10);
+    if (tx + w > NET_W) tx = n.x - w - 20;
+    if (ty < 10) ty = n.y + 20;
     var html = '<rect class="nt-bg" x="' + tx + '" y="' + ty + '" width="' + w + '" height="' + h + '" rx="10"/>';
     html += '<text class="nt-title" x="' + (tx + 12) + '" y="' + (ty + 18) + '">' + short(addr) + '</text>';
     rows.forEach(function (r, i) {
       html += '<text class="nt-row" x="' + (tx + 12) + '" y="' + (ty + 36 + i * 16) + '">' + r.k + '</text>';
       html += '<text class="nt-val" x="' + (tx + w - 12) + '" y="' + (ty + 36 + i * 16) + '" text-anchor="end">' + r.v + '</text>';
     });
+    if (isMobileTap) {
+      var hy = ty + 36 + rows.length * 16 + 10;
+      html += '<line x1="' + (tx + 10) + '" y1="' + (hy - 6) + '" x2="' + (tx + w - 10) + '" y2="' + (hy - 6) + '" stroke="rgba(63,224,208,.25)" stroke-width="0.8"/>';
+      html += '<text class="nt-cta" x="' + (tx + w/2) + '" y="' + (hy + 6) + '" text-anchor="middle">Tap again to open on Lora  ↗</text>';
+    }
     tip.innerHTML = html;
     tip.style.display = "";
   }
