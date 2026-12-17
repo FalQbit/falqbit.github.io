@@ -567,6 +567,7 @@ ul.refs li:last-child{border-bottom:0}
           PAID_REFERRED[addr] = snap.paid_referred[addr];
         });
         var allHoldersRaw = snap.all_holders || [];
+        var agg = snap.aggregate || {};
 
         renderStats();
         renderActivity();
@@ -578,8 +579,23 @@ ul.refs li:last-child{border-bottom:0}
           return !NET_GRAPH.nodes[h.address];
         });
         NET_HOLDERS.sort(function (a, b) { return b.amount - a.amount; });
-        // Update holder count stat too
-        if ($("net-holders")) $("net-holders").textContent = fmt(allHoldersRaw.length);
+
+        // OVERRIDE stats with the authoritative values from the snapshot's aggregate
+        // (renderStats computes referrals-only; snapshot includes airdrop combination)
+        function _fmtK(n) {
+          if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+          if (n >= 1e3) return (n / 1e3).toFixed(0) + "K";
+          return n.toLocaleString("en-US");
+        }
+        if (agg.holders_total !== undefined && $("net-holders")) {
+          $("net-holders").textContent = fmt(agg.holders_total);
+        }
+        if (agg.rewards_flowing_micro !== undefined && $("net-rewards")) {
+          $("net-rewards").textContent = _fmtK(agg.rewards_flowing_micro);
+        }
+        if (agg.max_depth !== undefined && $("net-depth")) {
+          $("net-depth").textContent = fmt(agg.max_depth);
+        }
 
         setTimeout(function () { if (typeof paintHolders === "function") paintHolders(); }, 300);
 
