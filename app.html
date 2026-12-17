@@ -642,7 +642,7 @@ button { transition: transform .1s ease; }
         <!-- program-wide footer -->
         <div class="ref-foot">
           <div class="ref-foot-row"><span>Spots left</span><b id="w-ref-spots">…</b></div>
-          <div class="ref-foot-row"><span>Next payout</span><b class="tick" id="w-ref-fri">Friday · …</b></div>
+          <div class="ref-foot-row"><span>Payout mode</span><b class="tick" id="w-ref-fri">Auto · per wallet</b></div>
           <a href="./referrals.html" class="ref-link">Full rules · leaderboard · audit any wallet →</a>
         </div>
       </div>
@@ -1247,10 +1247,8 @@ async function renderRefCard() {
         el.textContent = "ended";
         el.style.color = "var(--muted)";
       } else {
-        if (label) label.textContent = "Next payout";
-        const d = new Date();
-        let add = (5 - d.getUTCDay() + 7) % 7; if (!add) add = 7;
-        el.textContent = "Friday · " + rfCd(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + add) - n);
+        if (label) label.textContent = "Payout mode";
+        el.textContent = "Auto · per wallet";
         el.style.color = "var(--cyan)";
       }
     }
@@ -1332,7 +1330,7 @@ async function renderRefCard() {
         if (st.since === null) { ring = rfRing("low", 8, "!"); sub = `<div class="rsubl" style="color:var(--red)">below ${rfN(REFCFG.min_referred)} — clock stopped</div>`; }
         else {
           const held = Date.now() / 1000 - st.since, need = REFCFG.hold_days * 86400;
-          if (held >= need) { ring = rfRing("waitp", 100, "✓"); sub = `<div class="rsubl" style="color:var(--violet)">qualified — next Friday payout</div>`; }
+          if (held >= need) { ring = rfRing("waitp", 100, "✓"); sub = `<div class="rsubl" style="color:var(--violet)">qualified — auto-payout shortly</div>`; }
           else {
             nq++;
             ring = rfRing("live", Math.round(held / need * 100), Math.floor(held / 86400) + "/" + REFCFG.hold_days);
@@ -1372,11 +1370,11 @@ async function renderRefCard() {
       } else {
         const fr = await rfHoldStart(account, REFCFG.min_referred * 1e6);
         if (fr.since === null) {
-          stateHtml = `<div class="rstate rd">⚠ Below ${rfN(REFCFG.min_referred)} — buy back to 1M+ to restart the 7-day clock</div>`;
+          stateHtml = `<div class="rstate rd">⚠ Below ${rfN(REFCFG.min_referred)} — buy back to 1M+ to restart the ${REFCFG.hold_days}-day clock</div>`;
         } else {
           const fHeld = Date.now() / 1000 - fr.since, fNeed = REFCFG.hold_days * 86400;
           if (fHeld >= fNeed) {
-            stateHtml = `<div class="rstate vi">✓ Qualified — next Friday you receive ${rfN(REWARD_F)} FALQBIT</div>`;
+            stateHtml = `<div class="rstate vi">✓ Qualified — auto-payout: you will receive ${rfN(REWARD_F)} FALQBIT shortly</div>`;
           } else {
             const fId = "w-ref-friend-live";
             RF_LIVE.push({ id: fId, until: (fr.since + fNeed) * 1000 });
