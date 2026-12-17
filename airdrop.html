@@ -275,7 +275,7 @@ ul.refs li:last-child{border-bottom:0}
   // Replay balance since the airdrop start — is this wallet still holding >= cap or >= bought?
   // We use min_buy as threshold (same spirit as the referral min).
   function accountState(addr, boughtAt) {
-    var min = A.min_buy;
+    var min = A.min_buy * MICRO;
     return Promise.all([
       fetchJSON(IDX + "/v2/accounts/" + addr).catch(function () { return null; }),
       pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=1000", 3000)
@@ -384,7 +384,7 @@ ul.refs li:last-child{border-bottom:0}
       });
       // Apply cap: the match amount is min(bought, cap)
       BUYS.forEach(function (b) {
-        b.matchAmt = Math.min(b.amount, A.cap_per_wallet);
+        b.matchAmt = Math.min(b.amount, A.cap_per_wallet * MICRO);
       });
       // Newest first for display
       BUYS.sort(function (x, y) { return y.t - x.t; });
@@ -451,7 +451,7 @@ ul.refs li:last-child{border-bottom:0}
       if (PAID[b.addr]) return;
       var st = STATES[b.addr];
       if (!st || st.below) return;
-      reserved += (b.matchAmt || Math.min(b.amount, A.cap_per_wallet));
+      reserved += (b.matchAmt || Math.min(b.amount, A.cap_per_wallet * MICRO));
     });
     var usedMicro = paidAmt + reserved;
     var leftMicro = Math.max(0, A.budget * MICRO - usedMicro);
@@ -497,7 +497,7 @@ ul.refs li:last-child{border-bottom:0}
       }
       else if (s.k === "low") { ring = ringHtml("low", 8, "!"); sub = '<div class="rsub low">' + s.label + "</div>"; }
       else { ring = ringHtml("waitp", 100, "✓"); sub = '<div class="rsub wait">' + s.label + '</div>'; }
-      var matchAmt = b.matchAmt || Math.min(b.amount, A.cap_per_wallet);
+      var matchAmt = b.matchAmt || Math.min(b.amount, A.cap_per_wallet * MICRO);
       var ago = ((Date.now() / 1000) - b.t);
       var agoStr = ago < 60 ? "just now"
                  : ago < 3600 ? Math.floor(ago/60) + "m ago"
