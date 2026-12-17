@@ -1,0 +1,33 @@
+{
+  "updated_at": "2026-12-17T19:30:00Z",
+  "config": {
+    "start": "2026-11-24T00:00:00Z",
+    "end": "2027-02-28T23:59:59Z",
+    "spots": 500,
+    "reward_referrer": 250000,
+    "reward_referred": 250000,
+    "min_referrer": 1000000,
+    "min_referred": 1000000,
+    "hold_days": 3,
+    "max_per_referrer": 10,
+    "note_prefix": "falqbit-ref:"
+  },
+  "refs": [],
+  "paid_referrer": {},
+  "paid_referred": {},
+  "states": {},
+  "all_holders": [],
+  "aggregate": {
+    "holders_total": 0,
+    "in_network_count": 0,
+    "referrals_count": 0,
+    "max_depth": 0,
+    "rewards_flowing_micro": 0,
+    "qualifying_now": 0,
+    "paid_count": 0,
+    "paid_amount": 0,
+    "invited_total": 0,
+    "spots_left": 500
+  },
+  "_note": "Placeholder — real data will be written by GitHub Actions within 5 min."
+}
