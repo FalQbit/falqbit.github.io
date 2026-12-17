@@ -203,12 +203,14 @@ ul.refs li:last-child{border-bottom:0}
     if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
     return fmt(n);
   }
-  // Two-layer cache: in-memory + localStorage. 90s TTL for chain data.
+  // Two-layer cache: in-memory + localStorage. 30s TTL — short enough to keep live data fresh.
+  // Longer TTL caused inconsistent snapshots (different numbers across refreshes).
   var _cache = {};
-  var CACHE_TTL = 90 * 1000;
+  var CACHE_TTL = 30 * 1000;
   var STALE_MAX = 10 * 60 * 1000;
-  function _ssGet(k) { try { var v = localStorage.getItem("fqa:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqa:" + k, JSON.stringify(v)); } catch {} }
+  // Bump "fqa2:" prefix so stale cache from the previous version (fqa:) is ignored
+  function _ssGet(k) { try { var v = localStorage.getItem("fqa2:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqa2:" + k, JSON.stringify(v)); } catch {} }
   function fetchJSON(url) {
     var hit = _cache[url] || _ssGet(url);
     if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
@@ -380,8 +382,9 @@ ul.refs li:last-child{border-bottom:0}
       // Convert to BUYS candidates (we still need to confirm "first-time" by checking wallet history)
       BUYS = Object.keys(earliestByAddr).map(function (a) { return earliestByAddr[a]; });
 
-      // Early render with provisional stats (we'll refine once we confirm first-time)
-      renderStats();
+      // DO NOT render stats yet — the list hasn't been filtered to true first-time buyers.
+      // Rendering now would show inflated numbers until loadStates completes and we re-filter.
+      // Keep the "…" placeholder until the pipeline settles.
       return loadStates();
     }).then(function () {
       // After checking states, keep only confirmed first-time buyers.

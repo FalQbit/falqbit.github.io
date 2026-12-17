@@ -423,12 +423,13 @@ ul.refs li:last-child{border-bottom:0}
     return d + "d " + f2(h) + ":" + f2(m) + ":" + f2(x);
   }
   // Two-layer cache: in-memory (fast) + localStorage (persists across page loads)
-  // Chain data doesn't change second-to-second; a 90s TTL cuts most re-fetches.
+  // 30s TTL — longer caused inconsistent snapshots (different numbers across refreshes).
   var _cache = {};
-  var CACHE_TTL = 90 * 1000;          // normal freshness window
-  var STALE_MAX = 10 * 60 * 1000;     // emergency fallback if all fetches fail
-  function _ssGet(k) { try { var v = localStorage.getItem("fqr:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqr:" + k, JSON.stringify(v)); } catch {} }
+  var CACHE_TTL = 30 * 1000;
+  var STALE_MAX = 10 * 60 * 1000;
+  // Bump "fqr2:" prefix so stale cache from the previous version (fqr:) is ignored
+  function _ssGet(k) { try { var v = localStorage.getItem("fqr2:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqr2:" + k, JSON.stringify(v)); } catch {} }
   function fetchJSON(url) {
     var hit = _cache[url] || _ssGet(url);
     if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
