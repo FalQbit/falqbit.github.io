@@ -43,29 +43,17 @@ jobs:
         run: |
           git config user.name "FalqBit Snapshot Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add airdrop-snapshot.json referrals-snapshot.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-          cp airdrop-snapshot.json /tmp/airdrop-snapshot.json 2>/dev/null || true
-          cp referrals-snapshot.json /tmp/referrals-snapshot.json 2>/dev/null || true
-          git reset --hard HEAD
-          git pull origin main
-          cp /tmp/airdrop-snapshot.json airdrop-snapshot.json 2>/dev/null || true
-          cp /tmp/referrals-snapshot.json referrals-snapshot.json 2>/dev/null || true
+          mkdir -p /tmp/snap
+          cp airdrop-snapshot.json /tmp/snap/airdrop-snapshot.json 2>/dev/null || true
+          cp referrals-snapshot.json /tmp/snap/referrals-snapshot.json 2>/dev/null || true
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/snap/airdrop-snapshot.json airdrop-snapshot.json 2>/dev/null || true
+          cp /tmp/snap/referrals-snapshot.json referrals-snapshot.json 2>/dev/null || true
           git add airdrop-snapshot.json referrals-snapshot.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes vs remote"
-          else
-            git commit -m "chain: snapshots [$(date -u +%H:%M)]"
-            for i in 1 2 3; do
-              if git push; then exit 0; fi
-              sleep 5
-              cp airdrop-snapshot.json /tmp/airdrop-snapshot.json 2>/dev/null || true
-              cp referrals-snapshot.json /tmp/referrals-snapshot.json 2>/dev/null || true
-              git reset --hard HEAD~1
-              git pull origin main
-              cp /tmp/airdrop-snapshot.json airdrop-snapshot.json 2>/dev/null || true
-              cp /tmp/referrals-snapshot.json referrals-snapshot.json 2>/dev/null || true
-              git add airdrop-snapshot.json referrals-snapshot.json
+            exit 0
+          fi
+          git commit -m "chain: snapshots [$(date -u +%H:%M)]"
+          git push
