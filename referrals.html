@@ -297,8 +297,9 @@ ul.refs li:last-child{border-bottom:0}
     .dot-core{background:var(--line);border:1px solid var(--muted)}
     .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
     /* SVG classes */
-    .nn-group{cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1)}
-    .nn-group:hover{transform:scale(1.15)}
+    .nn-group{cursor:pointer}
+    .nn-inner{transition:transform .2s cubic-bezier(.22,1,.36,1);transform-origin:center;transform-box:fill-box}
+    .nn-group:hover .nn-inner{transform:scale(1.18)}
     .nn-ring{fill:none;stroke-width:1.5;opacity:.6}
     .nn-core{transition:r .2s}
     .nn-pulse{opacity:.3;animation:nn-pulse 2.5s ease-in-out infinite}
@@ -745,6 +746,7 @@ ul.refs li:last-child{border-bottom:0}
         nh += '<circle class="nn-pulse" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 10) + '" fill="url(#ng-' + sColor + ')"/>';
       }
       nh += '<g class="nn-group" data-addr="' + n.addr + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">';
+      nh += '<g class="nn-inner">';
       // halo / ring
       if (isReferrer) {
         nh += '<circle class="nn-ring" r="' + (size + 5) + '" stroke="#3FE0D0" stroke-dasharray="3,3" opacity=".45"/>';
@@ -755,9 +757,9 @@ ul.refs li:last-child{border-bottom:0}
       nh += '<circle class="nn-core" r="' + size + '" fill="' + coreFill + '" stroke="' + coreStroke + '" stroke-width="1.5" filter="url(#ng-glow)"/>';
       // ref count badge for referrers
       if (isReferrer) {
-        nh += '<text y="4" text-anchor="middle" fill="#0A0F1E" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="11">' + n.refs + '</text>';
+        nh += '<text y="4" text-anchor="middle" fill="#0A0F1E" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="11" style="pointer-events:none">' + n.refs + '</text>';
       }
-      nh += '</g>';
+      nh += '</g></g>';
     });
     nodesG.innerHTML = nh;
 
