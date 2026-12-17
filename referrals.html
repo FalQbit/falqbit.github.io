@@ -556,23 +556,28 @@ ul.refs li:last-child{border-bottom:0}
   }
 
   function renderBoard() {
-    // leaderboard aggregates REFERRER wins — count paid referrals (referrer side) and qualified ones
+    // leaderboard aggregates REFERRER wins — count paid referrals, qualified (hold complete), and in-hold ones
     var agg = {};
     REFS.forEach(function (r) {
-      if (!agg[r.referrer]) agg[r.referrer] = { q: 0, paid: 0 };
+      if (!agg[r.referrer]) agg[r.referrer] = { q: 0, paid: 0, inHold: 0 };
       if (PAID_REFERRER[r.referred]) { agg[r.referrer].paid++; agg[r.referrer].q++; return; }
       var s = statusOf(r);
       if (s.k === "wait" && s.pct === 100) agg[r.referrer].q++;
+      else if (s.k === "qual") agg[r.referrer].inHold++;
     });
-    var rows = Object.keys(agg).map(function (a) { return { a: a, q: agg[a].q, paid: agg[a].paid }; })
-      .sort(function (x, y) { return y.paid - x.paid || y.q - x.q; }).slice(0, 20);
+    var rows = Object.keys(agg).map(function (a) { return { a: a, q: agg[a].q, paid: agg[a].paid, inHold: agg[a].inHold }; })
+      .sort(function (x, y) { return y.paid - x.paid || y.q - x.q || y.inHold - x.inHold; }).slice(0, 20);
     if (!rows.length) return;
     var tbl = $("board");
     $("board-empty").remove();
     rows.forEach(function (r, i) {
       var tr = document.createElement("tr");
-      var status = r.paid >= R.max_per_referrer ? '<span class="badge low">cap reached</span>'
-        : r.q > r.paid ? '<span class="badge wait">waiting payout</span>' : '<span class="badge paid">paid</span>';
+      var status;
+      if (r.paid >= R.max_per_referrer) status = '<span class="badge low">cap reached</span>';
+      else if (r.q > r.paid) status = '<span class="badge wait">waiting payout</span>';
+      else if (r.paid > 0) status = '<span class="badge paid">paid</span>';
+      else if (r.inHold > 0) status = '<span class="badge qual">' + r.inHold + ' in hold</span>';
+      else status = '<span class="badge low">no activity</span>';
       tr.innerHTML = '<td class="pos">' + (i + 1) + "</td><td>" + short(r.a) + "</td><td>" + r.q + '</td><td class="amt">' + fmt(Math.min(r.paid, R.max_per_referrer) * REWARD_R) + "</td><td>" + status + "</td>";
       tbl.appendChild(tr);
     });
