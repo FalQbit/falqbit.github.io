@@ -968,13 +968,31 @@ async function loadStats() {
   // Try cache first (valid 30 min)
   const cached = pGet("stats", 30 * 60000);
   if (cached) { STATS = cached; renderLive(); const tc = pGet("droptrack", 30 * 60000); if (tc) { $("l-drop-track").style.display = ""; $("l-tk-kept").textContent = `✅ ${tc.k} kept`; $("l-tk-part").style.display = "none"; $("l-tk-sold").textContent = `👋 ${tc.s} sold all`; } return; }
+
+  // Primary path: read from referrals-snapshot.json (updated every 5 min by GitHub Actions — zero rate-limit risk).
   const skip = new Set([cfg.pool, cfg.rewards, cfg.project, cfg.team, cfg.app_address, "SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4"].filter(Boolean));
-  let all = [], next = "";
-  for (let i = 0; i < 20; i++) {
-    const j = await c.getJSON(`${c.n.indexer}/v2/assets/${cfg.asset_id}/balances?limit=1000&currency-greater-than=0${next ? "&next=" + encodeURIComponent(next) : ""}`);
-    all = all.concat(j?.balances || []); if (!j?.["next-token"] || !(j?.balances || []).length) break; next = j["next-token"];
+  let live = null;
+  try {
+    const cb = Math.floor(Date.now() / 60000);
+    const snapResp = await fetch("./referrals-snapshot.json?v=" + cb, { cache: "no-store" });
+    if (snapResp.ok) {
+      const snap = await snapResp.json();
+      if (snap && snap.all_holders && snap.all_holders.length) {
+        live = snap.all_holders.map(h => ({ address: h.address, amount: h.amount, deleted: false }));
+      }
+    }
+  } catch (e) { /* silently fall back */ }
+
+  if (!live) {
+    // Fallback: live indexer (may rate-limit, but keeps the app working if snapshot is down)
+    let all = [], next = "";
+    for (let i = 0; i < 20; i++) {
+      const j = await c.getJSON(`${c.n.indexer}/v2/assets/${cfg.asset_id}/balances?limit=1000&currency-greater-than=0${next ? "&next=" + encodeURIComponent(next) : ""}`);
+      all = all.concat(j?.balances || []); if (!j?.["next-token"] || !(j?.balances || []).length) break; next = j["next-token"];
+    }
+    live = all.filter((b) => !b.deleted && b.amount > 0);
   }
-  const live = all.filter((b) => !b.deleted && b.amount > 0);
+
   const comm = live.filter((b) => !skip.has(b.address));
   // build a balance map for drop tracker
   const balMap = new Map();
