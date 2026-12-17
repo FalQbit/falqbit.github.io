@@ -429,6 +429,8 @@ ul.refs li:last-child{border-bottom:0}
   var RATE_LIMITED_UNTIL = 0;
   function _ssGet(k) { try { var v = localStorage.getItem("fqr4:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
   function _ssSet(k, v) { try { localStorage.setItem("fqr4:" + k, JSON.stringify(v)); } catch {} }
+  // Round-robin counter — spreads load across both indexers instead of hammering one
+  var _rrCounter = 0;
   // Smart fetch: tries primary → fallback (just ONE attempt each, no retries on top).
   // On 429 (rate limit) we STOP trying for 60s — retries make rate-limits worse.
   function fetchJSON(url) {
@@ -438,7 +440,13 @@ ul.refs li:last-child{border-bottom:0}
       if (hit && Date.now() - hit.t < STALE_MAX) return Promise.resolve(hit.d);
       return Promise.reject(new Error("rate-limited; no cache"));
     }
-    var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
+    // Round-robin: alternate which indexer goes first — balances load, halves per-host pressure
+    var useFirstSwapped = (_rrCounter++ % 2) === 1;
+    var primary = useFirstSwapped ? (url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : url) : url;
+    var fb = useFirstSwapped
+      ? (url.indexOf(IDX) === 0 ? url : null)
+      : (url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null);
+    url = primary;
     function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
     function tryOne(target) {
       return fetch(target).then(function (r) {
