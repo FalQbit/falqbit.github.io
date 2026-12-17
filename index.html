@@ -1985,7 +1985,7 @@ body { background-image: none; }
         <div class="stats-mode" id="act-mode">This period</div>
         <div class="stat-item"><span class="k">Transactions</span><span class="v" id="act-tx">…</span><span class="s" id="act-tx-s">FALQBIT actions</span></div>
         <div class="stat-item"><span class="k">Trades</span><span class="v" id="act-trades">…</span><span class="s" id="act-trades-s">buys and sells on Tinyman</span></div>
-        <div class="stat-item"><span class="k">FALQBIT traded</span><span class="v" id="act-vol">…</span><span class="s" id="act-vol-s">bought and sold</span></div>
+        <div class="stat-item"><span class="k">FALQBIT moved</span><span class="v" id="act-vol">…</span><span class="s" id="act-vol-s">total on-chain movement</span></div>
         <div class="stat-item"><span class="k">Unlocks</span><span class="v" id="act-unl">…</span><span class="s" id="act-unl-s">unique accounts unlocked by the gate</span></div>
       </div>
     </div>
@@ -2620,7 +2620,7 @@ document.documentElement.classList.add("js");
       $("act-vol").textContent = formatVol(CUM_TOTALS.vol);
       $("act-unl").textContent = fmt(CUM_TOTALS.unl, 0);
       $("act-tx-s").textContent = "all FALQBIT actions since 2 Nov 2026";
-      $("act-vol-s").textContent = "total volume since launch";
+      $("act-vol-s").textContent = "total FALQBIT moved since launch";
       $("act-unl-s").textContent = "unique accounts unlocked by the gate";
       return;
     }
@@ -2654,7 +2654,7 @@ document.documentElement.classList.add("js");
     $("act-vol").textContent = formatVol(current.vol || 0);
     $("act-unl").textContent = fmt(unlCount, 0);
     $("act-tx-s").textContent = "FALQBIT actions";
-    $("act-vol-s").textContent = "bought and sold";
+    $("act-vol-s").textContent = "FALQBIT moved in period";
     $("act-unl-s").textContent = "unique accounts unlocked";
   }
   function loadActivity() {
