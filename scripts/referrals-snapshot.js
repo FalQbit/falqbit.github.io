@@ -278,3 +278,22 @@ async function fetchAllHolders() {
       max_depth: maxDepth,
       rewards_flowing_micro: Math.round(rewardsFlowing),
       qualifying_now:
+         qualifyingNow,
+      paid_count: paidN,
+      paid_amount: paidAmt,
+      invited_total: REFS.length,
+      spots_left: spotsLeft
+    }
+  };
+
+  fs.writeFileSync('referrals-snapshot.json', JSON.stringify(snapshot));
+  console.log('✓ referrals-snapshot.json written');
+  console.log(`  referrals:       ${REFS.length}`);
+  console.log(`  qualifying now:  ${qualifyingNow}`);
+  console.log(`  paid:            ${paidN}`);
+  console.log(`  holders:         ${allHolders.length}`);
+  console.log(`  max depth:       ${maxDepth}`);
+})().catch(e => {
+  console.error('FATAL:', e);
+  process.exit(1);
+});
