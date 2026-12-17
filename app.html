@@ -1716,9 +1716,25 @@ function mcFetch(url) {
   return c.getJSON(url).then(data => { data = data || { transactions: [] }; _mcCache[url] = { t: Date.now(), data }; return data; }).catch(() => ({ transactions: [] }));
 }
 async function loadPriceChart() {
+  MC_LOAD = Date.now(); const mine = MC_LOAD;
+  // Primary path: read swaps from market-snapshot.json (zero rate-limit)
+  try {
+    const cb = Math.floor(Date.now() / 60000);
+    const r = await fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" });
+    if (r.ok) {
+      const snap = await r.json();
+      if (snap && snap.swaps && snap.swaps.length) {
+        if (mine !== MC_LOAD) return;
+        MC_RAW = snap.swaps.slice();
+        drawMC();
+        return;
+      }
+    }
+  } catch (e) { /* fall through to live */ }
+
+  // Fallback: live indexer
   const since = new Date(Date.now() - 30 * 86400000).toISOString();
   let acc = [], seen = {};
-  MC_LOAD = Date.now(); const mine = MC_LOAD;
   async function page(next) {
     const url = `${IDX}/v2/accounts/${POOL_ADDR}/transactions?limit=500&after-time=${encodeURIComponent(since)}${next ? "&next=" + encodeURIComponent(next) : ""}`;
     const j = await c.getJSON(url);
@@ -1835,23 +1851,42 @@ async function loadMCActivity() {
   const days = [];
   for (let d = 0; d < 7; d++) { const x = new Date(start.getTime() + d * 86400000); days.push({ key: x.toISOString().slice(0, 10), date: x, buys: 0, sells: 0, unlocks: 0 }); }
   const byKey = {}; days.forEach(d => byKey[d.key] = d);
+
+  // Primary path: read from market-snapshot.json (zero rate-limit)
+  let snapOk = false;
   try {
-    const since = start.toISOString();
-    const j = await mcFetch(`${IDX}/v2/accounts/${POOL_ADDR}/transactions?limit=500&after-time=${encodeURIComponent(since)}`);
-    (j.transactions || []).forEach(t => {
-      const d = new Date((t["round-time"] || 0) * 1000).toISOString().slice(0, 10);
-      if (!byKey[d]) return;
-      const a = t["asset-transfer-transaction"], p = t["payment-transaction"];
-      if (p && p.receiver === POOL_ADDR && (p.amount || 0) > 0) byKey[d].buys++;
-      if (a && a.receiver !== POOL_ADDR && a["asset-id"] === cfg.asset_id) byKey[d].sells++;
-    });
-    // unlocks from gate app
-    const j2 = await mcFetch(`${IDX}/v2/transactions?application-id=${cfg.app_id}&limit=200&after-time=${encodeURIComponent(since)}`).catch(() => ({ transactions: [] }));
-    (j2.transactions || []).forEach(t => {
-      const d = new Date((t["round-time"] || 0) * 1000).toISOString().slice(0, 10);
-      if (byKey[d]) byKey[d].unlocks++;
-    });
-  } catch {}
+    const cb = Math.floor(Date.now() / 60000);
+    const r = await fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" });
+    if (r.ok) {
+      const snap = await r.json();
+      if (snap && snap.daily) {
+        snap.daily.forEach(sd => {
+          if (byKey[sd.key]) { byKey[sd.key].buys = sd.buys; byKey[sd.key].sells = sd.sells; byKey[sd.key].unlocks = sd.unlocks; }
+        });
+        snapOk = true;
+      }
+    }
+  } catch { /* fall through to live */ }
+
+  if (!snapOk) {
+    try {
+      const since = start.toISOString();
+      const j = await mcFetch(`${IDX}/v2/accounts/${POOL_ADDR}/transactions?limit=500&after-time=${encodeURIComponent(since)}`);
+      (j.transactions || []).forEach(t => {
+        const d = new Date((t["round-time"] || 0) * 1000).toISOString().slice(0, 10);
+        if (!byKey[d]) return;
+        const a = t["asset-transfer-transaction"], p = t["payment-transaction"];
+        if (p && p.receiver === POOL_ADDR && (p.amount || 0) > 0) byKey[d].buys++;
+        if (a && a.receiver !== POOL_ADDR && a["asset-id"] === cfg.asset_id) byKey[d].sells++;
+      });
+      const j2 = await mcFetch(`${IDX}/v2/transactions?application-id=${cfg.app_id}&limit=200&after-time=${encodeURIComponent(since)}`).catch(() => ({ transactions: [] }));
+      (j2.transactions || []).forEach(t => {
+        const d = new Date((t["round-time"] || 0) * 1000).toISOString().slice(0, 10);
+        if (byKey[d]) byKey[d].unlocks++;
+      });
+    } catch {}
+  }
+
   const maxT = Math.max(1, ...days.map(d => d.buys + d.sells + d.unlocks));
   const list = $("mc-act");
   list.innerHTML = days.map(d => {
@@ -1896,6 +1931,20 @@ function renderMCTradeList() {
   }
 }
 async function loadMCTrades() {
+  // Primary path: read from market-snapshot.json
+  try {
+    const cb = Math.floor(Date.now() / 60000);
+    const r = await fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" });
+    if (r.ok) {
+      const snap = await r.json();
+      if (snap && snap.trades && snap.trades.length) {
+        MC_TRADES = snap.trades.slice();
+        renderMCTradeList();
+        return;
+      }
+    }
+  } catch { /* fall through to live */ }
+
   try {
     let acc = [];
     async function page(next) {
