@@ -965,12 +965,27 @@ const usd = (n) => n >= 100 ? "$" + fmt(n, 0) : n >= 1 ? "$" + fmt(n, 2) : "$" +
 // welcome drop progress: accounts paid by the Rewards account (or early drops from the Project account)
 let STATS = null;
 async function loadStats() {
-  // Try cache first (valid 30 min)
-  const cached = pGet("stats", 30 * 60000);
-  if (cached) { STATS = cached; renderLive(); const tc = pGet("droptrack", 30 * 60000); if (tc) { $("l-drop-track").style.display = ""; $("l-tk-kept").textContent = `✅ ${tc.k} kept`; $("l-tk-part").style.display = "none"; $("l-tk-sold").textContent = `👋 ${tc.s} sold all`; } return; }
-
-  // Primary path: read from referrals-snapshot.json (updated every 5 min by GitHub Actions — zero rate-limit risk).
   const skip = new Set([cfg.pool, cfg.rewards, cfg.project, cfg.team, cfg.app_address, "SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4"].filter(Boolean));
+
+  // If we have a stat cache without balMap, display the cached numbers immediately
+  // but STILL continue to populate balMap below (needed by Market tab).
+  const cached = pGet("stats", 30 * 60000);
+  if (cached && !STATS) {
+    STATS = { holders: cached.holders, circ: cached.circ };
+    renderLive();
+    const tc = pGet("droptrack", 30 * 60000);
+    if (tc) {
+      $("l-drop-track").style.display = "";
+      $("l-tk-kept").textContent = `✅ ${tc.k} kept`;
+      $("l-tk-part").style.display = "none";
+      $("l-tk-sold").textContent = `👋 ${tc.s} sold all`;
+    }
+  }
+
+  // If STATS already has balMap (from an earlier full load this session), we're done.
+  if (STATS?.balMap) return;
+
+  // Primary path: read holders from the snapshot (zero rate-limit, instant load).
   let live = null;
   try {
     const cb = Math.floor(Date.now() / 60000);
@@ -994,7 +1009,7 @@ async function loadStats() {
   }
 
   const comm = live.filter((b) => !skip.has(b.address));
-  // build a balance map for drop tracker
+  // build a balance map for drop tracker and Market tab
   const balMap = new Map();
   for (const b of live) balMap.set(b.address, b.amount);
   const rewardsBalance = balMap.has(cfg.rewards) ? balMap.get(cfg.rewards) / DEC : 0;
