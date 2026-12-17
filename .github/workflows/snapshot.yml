@@ -9,6 +9,7 @@ on:
     paths:
       - 'falqbit-config.json'
       - 'scripts/airdrop-snapshot.js'
+      - 'scripts/referrals-snapshot.js'
       - '.github/workflows/snapshot.yml'
 
 permissions:
@@ -19,9 +20,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  airdrop:
+  snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -32,16 +33,21 @@ jobs:
 
       - name: Fetch airdrop snapshot
         run: node scripts/airdrop-snapshot.js
+        continue-on-error: true
 
-      - name: Commit snapshot
+      - name: Fetch referrals snapshot
+        run: node scripts/referrals-snapshot.js
+        continue-on-error: true
+
+      - name: Commit snapshots
         run: |
           git config user.name "FalqBit Snapshot Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add airdrop-snapshot.json
+          git add airdrop-snapshot.json referrals-snapshot.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chain: airdrop snapshot [$(date -u +%H:%M)]"
+            git commit -m "chain: snapshots [$(date -u +%H:%M)]"
             git pull --rebase origin main
             git push
           fi
