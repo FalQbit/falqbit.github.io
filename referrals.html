@@ -422,26 +422,37 @@ ul.refs li:last-child{border-bottom:0}
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return d + "d " + f2(h) + ":" + f2(m) + ":" + f2(x);
   }
-  // Two-layer cache: in-memory (fast) + localStorage (persists across page loads)
-  // 30s TTL — longer caused inconsistent snapshots (different numbers across refreshes).
+  // Two-layer cache: in-memory + localStorage. 30s TTL.
   var _cache = {};
   var CACHE_TTL = 30 * 1000;
-  var STALE_MAX = 10 * 60 * 1000;
-  // Bump "fqr2:" prefix so stale cache from the previous version (fqr:) is ignored
-  function _ssGet(k) { try { var v = localStorage.getItem("fqr2:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqr2:" + k, JSON.stringify(v)); } catch {} }
+  var STALE_MAX = 15 * 60 * 1000;
+  function _ssGet(k) { try { var v = localStorage.getItem("fqr3:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqr3:" + k, JSON.stringify(v)); } catch {} }
+  function _delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Robust fetch: tries primary, falls back to secondary, retries with backoff on rate-limit,
+  // and serves stale cache as a last resort (up to STALE_MAX old).
   function fetchJSON(url) {
     var hit = _cache[url] || _ssGet(url);
     if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
     var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
     function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
-    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(store)
-      .catch(function (e) {
-        if (fb) return fetch(fb).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(store)
-          .catch(function () { if (hit && Date.now() - hit.t < STALE_MAX) return hit.d; throw e; });
-        if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
-        throw e;
+    function tryOne(target) {
+      return fetch(target).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    return tryOne(url).then(store)
+      .catch(function (e1) {
+        if (!fb) throw e1;
+        return tryOne(fb).then(store)
+          .catch(function (e2) {
+            return _delay(1000).then(function () { return tryOne(url); }).then(store)
+              .catch(function (e3) {
+                return _delay(2000).then(function () { return tryOne(fb); }).then(store)
+                  .catch(function (e4) {
+                    if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
+                    throw e4;
+                  });
+              });
+          });
       });
   }
 
@@ -1252,7 +1263,10 @@ ul.refs li:last-child{border-bottom:0}
         });
       }
       return { bal: cur / MICRO, qualStart: belowNow ? null : lastOk, below: belowNow };
-    }).catch(function () { return { bal: null, qualStart: null, below: true }; });
+    }).catch(function () {
+      // DEFENSIVE: if we can't verify, don't silently drop — assume in-progress (not failed)
+      return { bal: null, qualStart: null, below: false, unverified: true };
+    });
   }
 
   function loadStates() {

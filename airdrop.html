@@ -203,26 +203,38 @@ ul.refs li:last-child{border-bottom:0}
     if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
     return fmt(n);
   }
-  // Two-layer cache: in-memory + localStorage. 30s TTL — short enough to keep live data fresh.
-  // Longer TTL caused inconsistent snapshots (different numbers across refreshes).
+  // Two-layer cache: in-memory + localStorage. 30s TTL.
   var _cache = {};
   var CACHE_TTL = 30 * 1000;
-  var STALE_MAX = 10 * 60 * 1000;
-  // Bump "fqa2:" prefix so stale cache from the previous version (fqa:) is ignored
-  function _ssGet(k) { try { var v = localStorage.getItem("fqa2:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqa2:" + k, JSON.stringify(v)); } catch {} }
+  var STALE_MAX = 15 * 60 * 1000;    // longer stale fallback — rather show slightly old than nothing
+  function _ssGet(k) { try { var v = localStorage.getItem("fqa3:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqa3:" + k, JSON.stringify(v)); } catch {} }
+  function _delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Robust fetch: tries primary, falls back to secondary, retries with backoff on rate-limit,
+  // and serves stale cache as a last resort (up to STALE_MAX old).
   function fetchJSON(url) {
     var hit = _cache[url] || _ssGet(url);
     if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
     var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
     function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
-    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(store)
-      .catch(function (e) {
-        if (fb) return fetch(fb).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(store)
-          .catch(function () { if (hit && Date.now() - hit.t < STALE_MAX) return hit.d; throw e; });
-        if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
-        throw e;
+    function tryOne(target) {
+      return fetch(target).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    // 1) primary → 2) fallback → 3) primary retry (1s) → 4) fallback retry (2s) → 5) stale
+    return tryOne(url).then(store)
+      .catch(function (e1) {
+        if (!fb) throw e1;
+        return tryOne(fb).then(store)
+          .catch(function (e2) {
+            return _delay(1000).then(function () { return tryOne(url); }).then(store)
+              .catch(function (e3) {
+                return _delay(2000).then(function () { return tryOne(fb); }).then(store)
+                  .catch(function (e4) {
+                    if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
+                    throw e4;
+                  });
+              });
+          });
       });
   }
 
@@ -322,7 +334,13 @@ ul.refs li:last-child{border-bottom:0}
       }
 
       return { bal: cur, below: cur < min, firstReceivedAt: firstReceivedAt, holdStart: boughtAt };
-    }).catch(function () { return { bal: null, below: true, firstReceivedAt: null, holdStart: boughtAt }; });
+    }).catch(function () {
+      // DEFENSIVE: if we can't verify, assume first-time (safer than silently dropping the wallet).
+      // Using boughtAt as firstReceivedAt means the filter `firstReceivedAt >= startT` will pass
+      // when the buy itself is within the airdrop window — which it always is, since BUYS only
+      // contains pool receives after airdrop start.
+      return { bal: null, below: false, firstReceivedAt: boughtAt, holdStart: boughtAt, unverified: true };
+    });
   }
 
   var BUYS = [];      // all first-time buys: {addr, amount, t, matchAmt}
