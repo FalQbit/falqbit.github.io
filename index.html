@@ -2689,6 +2689,40 @@ document.documentElement.classList.add("js");
       days.push(d);
     }
     var byKey = {}; days.forEach(function (d) { byKey[d.key] = d; });
+
+    // Primary path: read from market-snapshot.json (zero rate-limit)
+    var cb = Math.floor(Date.now() / 60000);
+    fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("snap " + r.status); return r.json(); })
+      .then(function (snap) {
+        if (!snap || !snap.daily) throw new Error("no daily");
+        snap.daily.forEach(function (sd) {
+          var d = byKey[sd.key];
+          if (d) {
+            d.buys = sd.buys;
+            d.sells = sd.sells;
+            d.unlocks = sd.unlocks;
+            d.transfers = sd.transfers;
+            d.vol = sd.vol;
+          }
+        });
+        ACT_DAYS = days;
+        CUM_TOTALS = {
+          tot: snap.cumulative.total_tx,
+          b: snap.cumulative.buys,
+          s: snap.cumulative.sells,
+          vol: snap.cumulative.vol,
+          unl: snap.cumulative.unique_unlocked
+        };
+        drawActivity(aggregateBuckets(days, ACT_VIEW === "all" ? "monthly" : ACT_VIEW));
+        if (ACT_VIEW === "all") updateStats(null);
+      })
+      .catch(function (e) {
+        console.log("[activity] snapshot unavailable, falling back to live:", e && e.message);
+        _loadActivityLive(days, byKey);
+      });
+  }
+  function _loadActivityLive(days, byKey) {
     allTx(LAUNCH_ISO).then(function (roots) {
       var seen = {}, cumUnlockedAccs = {};
       function walk(t, time) {
@@ -2710,7 +2744,6 @@ document.documentElement.classList.add("js");
       }
       roots.forEach(function (t) { if (seen[t.id]) return; seen[t.id] = 1; walk(t, t["round-time"]); });
       ACT_DAYS = days;
-      // compute cumulative totals once, used by the "All time" view
       CUM_TOTALS = {
         tot: days.reduce(function (s, d) { return s + d.buys + d.sells + d.unlocks + d.transfers; }, 0),
         b: days.reduce(function (s, d) { return s + d.buys; }, 0),
@@ -2719,7 +2752,6 @@ document.documentElement.classList.add("js");
         unl: Object.keys(cumUnlockedAccs).length
       };
       drawActivity(aggregateBuckets(days, ACT_VIEW === "all" ? "monthly" : ACT_VIEW));
-      // if the "All time" tab is currently selected, refresh stats to reflect the new totals
       if (ACT_VIEW === "all") updateStats(null);
     }).catch(function () { $("act-plot").innerHTML = "<p class=\"muted\">Could not read the chain right now. Try again in a minute.</p>"; });
   }
@@ -2805,11 +2837,29 @@ document.documentElement.classList.add("js");
   // moved ALGO one way and FALQBIT the other is a swap. One point per swap, since launch. Zero external APIs.
   var PC_RAW = null, PC_RANGE = 7, PC_LOAD = null;
   function loadPrice() {
+    PC_LOAD = Date.now(); var mine = PC_LOAD;
+    // Primary path: read swaps from market-snapshot.json (zero rate-limit)
+    var cb = Math.floor(Date.now() / 60000);
+    fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("snap " + r.status); return r.json(); })
+      .then(function (snap) {
+        if (mine !== PC_LOAD) return;
+        if (snap && snap.swaps && snap.swaps.length) {
+          PC_RAW = snap.swaps.slice();
+          drawPrice();
+          return null; // handled
+        }
+        throw new Error("snapshot empty");
+      })
+      .catch(function () {
+        // Fallback: live indexer
+        _loadPriceLive(mine);
+      });
+  }
+  function _loadPriceLive(mine) {
     var PFX = "CEQH5WNK3VFUVGZ6WET7GO2JLZVYY7BDPCN74LGWEUWC5WCMPYU7M7VCIA";
-    // fetch all trades since launch so the "ALL" view has the complete history on first click
     var since = LAUNCH_ISO;
     var seen = {};
-    PC_LOAD = Date.now(); var mine = PC_LOAD;
     function page(next, acc) {
       acc = acc || [];
       return fetchJSON(IDX + "/v2/accounts/" + PFX + "/transactions?limit=1000&after-time=" + encodeURIComponent(since) + (next ? "&next=" + encodeURIComponent(next) : ""))
@@ -2990,17 +3040,31 @@ document.documentElement.classList.add("js");
     return trades;
   }
   function loadRecentTrades() {
-    fetchJSON(IDX + "/v2/accounts/" + POOL_ADDR + "/transactions?limit=500").then(function (j) {
-      var txs = (j && j.transactions) || [];
-      ALL_TRADES = parseTrades(txs);
-      ALL_TRADES.sort(function (a, b) { return b.t - a.t; });
-      var counter = document.getElementById("tf-count");
-      if (counter) counter.textContent = ALL_TRADES.length + " total";
-      renderTrades();
-    }).catch(function () {
-      var list = $("tf-list");
-      if (!ALL_TRADES.length) list.innerHTML = "<li style=\"justify-content:center;grid-column:1/-1\"><span class=\"muted\">Could not read the chain right now.</span></li>";
-    });
+    // Primary path: read from market-snapshot.json
+    var cb = Math.floor(Date.now() / 60000);
+    fetch("./market-snapshot.json?v=" + cb, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("snap " + r.status); return r.json(); })
+      .then(function (snap) {
+        if (!snap || !snap.trades) throw new Error("no trades");
+        ALL_TRADES = snap.trades.slice();
+        var counter = document.getElementById("tf-count");
+        if (counter) counter.textContent = ALL_TRADES.length + " total";
+        renderTrades();
+      })
+      .catch(function () {
+        // Fallback: live indexer
+        fetchJSON(IDX + "/v2/accounts/" + POOL_ADDR + "/transactions?limit=500").then(function (j) {
+          var txs = (j && j.transactions) || [];
+          ALL_TRADES = parseTrades(txs);
+          ALL_TRADES.sort(function (a, b) { return b.t - a.t; });
+          var counter = document.getElementById("tf-count");
+          if (counter) counter.textContent = ALL_TRADES.length + " total";
+          renderTrades();
+        }).catch(function () {
+          var list = $("tf-list");
+          if (!ALL_TRADES.length) list.innerHTML = "<li style=\"justify-content:center;grid-column:1/-1\"><span class=\"muted\">Could not read the chain right now.</span></li>";
+        });
+      });
   }
 
   load(); loadLP();
