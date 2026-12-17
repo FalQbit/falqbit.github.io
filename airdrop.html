@@ -290,27 +290,28 @@ ul.refs li:last-child{border-bottom:0}
       var txs = (res[1] || []).slice();
       txs.sort(function (a, b) { return a["round-time"] - b["round-time"]; }); // oldest first
 
-      // Find earliest FALQBIT txn (any axfer, inner or outer) for this wallet
-      var firstAt = null;
+      // Find the earliest axfer where this wallet RECEIVED a non-zero amount of FALQBIT.
+      // Opt-in (amount 0) doesn't count — we care about when they first actually held tokens.
+      var firstReceivedAt = null;
       for (var i = 0; i < txs.length; i++) {
         var t = txs[i], ax = t["asset-transfer-transaction"];
-        if (ax && (ax.receiver === addr || t.sender === addr) && ax["asset-id"] === NET.asset_id) {
-          firstAt = t["round-time"]; break;
+        if (ax && ax.receiver === addr && ax["asset-id"] === NET.asset_id && ax.amount > 0) {
+          firstReceivedAt = t["round-time"]; break;
         }
-        // check inner txns too
+        // check inner txns too (Tinyman v2 puts the real transfer inside)
         var innerFound = false;
         (t["inner-txns"] || []).forEach(function (it) {
           if (innerFound) return;
           var ia = it["asset-transfer-transaction"];
-          if (ia && ia["asset-id"] === NET.asset_id && (ia.receiver === addr || it.sender === addr)) {
-            firstAt = t["round-time"]; innerFound = true;
+          if (ia && ia["asset-id"] === NET.asset_id && ia.receiver === addr && ia.amount > 0) {
+            firstReceivedAt = t["round-time"]; innerFound = true;
           }
         });
-        if (firstAt !== null) break;
+        if (firstReceivedAt !== null) break;
       }
 
-      return { bal: cur, below: cur < min, firstAt: firstAt, holdStart: boughtAt };
-    }).catch(function () { return { bal: null, below: true, firstAt: null, holdStart: boughtAt }; });
+      return { bal: cur, below: cur < min, firstReceivedAt: firstReceivedAt, holdStart: boughtAt };
+    }).catch(function () { return { bal: null, below: true, firstReceivedAt: null, holdStart: boughtAt }; });
   }
 
   var BUYS = [];      // all first-time buys: {addr, amount, t, matchAmt}
@@ -374,13 +375,14 @@ ul.refs li:last-child{border-bottom:0}
       renderStats();
       return loadStates();
     }).then(function () {
-      // After checking states, keep only confirmed first-time buyers
+      // After checking states, keep only confirmed first-time buyers.
+      // Rule: the wallet's EARLIEST non-zero FALQBIT receive must be at or after the airdrop start.
+      // (Opt-in before the airdrop is fine — what matters is never having held tokens before.)
       BUYS = BUYS.filter(function (b) {
         var st = STATES[b.addr];
         if (!st) return false;
-        // first-time means the wallet's EARLIEST FALQBIT txn is this buy (or within ~5 min of it)
-        if (st.firstAt === null) return false;
-        return Math.abs(st.firstAt - b.t) <= 300; // 5-min tolerance for inner/outer timestamp jitter
+        if (st.firstReceivedAt === null) return false;
+        return st.firstReceivedAt >= startT;
       });
       // Apply cap: the match amount is min(bought, cap)
       BUYS.forEach(function (b) {
