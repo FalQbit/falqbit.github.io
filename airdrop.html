@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FALQBIT Airdrop · First Buy Match</title>
+<meta name="description" content="Buy FALQBIT on Tinyman for the first time and receive an equal-amount airdrop (1:1 match) up to 2M per wallet. 750M total budget. 3-day hold. Verified on-chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="icon" type="image/png" href="./icon.png">
+<style>
+:root{
+  --ground:#0A0F1E; --surface:#121A30; --raise:#18223E; --line:#24304F;
+  --fg:#E8ECF6; --muted:#A9B4D0; --cyan:#3FE0D0; --violet:#9C90FF; --amber:#F5B942; --red:#FF7A7A;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font:400 16px/1.6 var(--body);margin:0;
+  padding:0 max(16px,env(safe-area-inset-left,0px)) 70px max(16px,env(safe-area-inset-right,0px))}
+.glowfx{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px 380px at 90% 0%,rgba(63,224,208,.13),transparent 70%),radial-gradient(480px 360px at 0% 90%,rgba(156,144,255,.11),transparent 70%)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:var(--cyan)}
+.wrap{max-width:1040px;margin:0 auto}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font:700 18px/1 var(--display)}
+.brand img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 18px rgba(63,224,208,.35)}
+nav.pages a{color:var(--muted);text-decoration:none;font:500 13px/1 var(--mono);letter-spacing:.08em;margin-left:16px}
+nav.pages a:hover{color:var(--cyan)}
+nav.pages a.active{color:var(--cyan)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);text-shadow:0 0 12px rgba(63,224,208,.45);margin:26px 0 10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan));box-shadow:0 0 8px var(--cyan)}
+.live-chip{display:inline-flex;align-items:center;gap:7px;font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);background:rgba(63,224,208,.12);border:1px solid rgba(63,224,208,.4);padding:5px 10px;border-radius:999px;margin-left:8px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 1.5s ease-in-out infinite}
+h1.hero{font-size:clamp(30px,5vw,46px);font-weight:800}
+h1.hero em{font-style:normal;background:linear-gradient(100deg,#3FE0D0,#8FF3EA 45%,#9C90FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);max-width:720px;margin:12px 0 0;font-size:15.5px}
+.lede b{color:var(--fg)}
+.lede a{color:var(--cyan)}
+/* status strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:28px 0 0}
+.sbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px;min-width:0}
+.sbox .k{font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin:0 0 8px}
+.sbox b{display:block;font:800 26px/1.1 var(--display);color:var(--fg)}
+.sbox span{font:500 11px/1.4 var(--mono);color:var(--muted)}
+.sbox.amber .k{color:var(--amber)}
+.sbox.violet .k{color:var(--violet)}
+.sbox.hl{border-color:rgba(63,224,208,.35);background:linear-gradient(135deg,rgba(63,224,208,.06),rgba(156,144,255,.04)),var(--surface)}
+/* progress bar (budget) */
+.progress{margin-top:14px;background:var(--ground);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.progress .pk{display:flex;justify-content:space-between;align-items:baseline;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.progress .pk span{color:var(--fg);font-weight:700;letter-spacing:.06em;text-transform:none;font-size:13px}
+.progress .pbar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;position:relative}
+.progress .pfill{height:100%;background:linear-gradient(90deg,#3FE0D0,#9C90FF);border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1);box-shadow:0 0 10px rgba(63,224,208,.5)}
+.progress .pnote{margin-top:8px;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.progress .pnote b{color:var(--cyan)}
+/* cards (how it works) */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:24px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px;min-width:0}
+.step .n{font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--violet)}
+.step h3{font-size:19px;margin:10px 0 8px}
+.step p{color:var(--muted);font-size:14px;margin:0 0 10px}
+.step p b{color:var(--fg)}
+.step .ico{font-size:28px;margin-bottom:8px;line-height:1}
+.step .tag{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border-radius:7px;border:1px solid var(--line);color:var(--cyan);background:rgba(63,224,208,.07);margin-top:6px}
+/* activity */
+.lb{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px;min-width:0}
+.lb h3{font-size:18px;margin-bottom:4px}
+.lb .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+/* activity rings */
+ul.refs{list-style:none;margin:0;padding:0}
+ul.refs li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font:500 12.5px/1.4 var(--mono)}
+ul.refs li:last-child{border-bottom:0}
+.rinfo{flex:1;min-width:0}
+.raddr{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsub{font-size:11px;margin-top:3px;color:var(--muted)}
+.rsub.qual{color:var(--amber)} .rsub.paid{color:var(--cyan)} .rsub.wait{color:var(--violet)} .rsub.low{color:var(--red)}
+.ramt{font:600 13px/1 var(--mono);color:var(--cyan);text-align:right;flex:none;margin-left:8px}
+.ramt .as{color:var(--muted);font-weight:500;font-size:11px;display:block;margin-top:3px;letter-spacing:.06em}
+.ring{position:relative;width:40px;height:40px;flex:none}
+.ring svg{width:40px;height:40px;transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:var(--line);stroke-width:3.5}
+.ring .fg{fill:none;stroke:url(#rg);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;animation:dash 1.4s cubic-bezier(.22,1,.36,1) forwards}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--mono);color:var(--fg)}
+.ring.live{filter:drop-shadow(0 0 7px rgba(245,185,66,.5))} .ring.live b{color:var(--amber)}
+.ring.done{filter:drop-shadow(0 0 7px rgba(63,224,208,.45))} .ring.done .fg{stroke:var(--cyan)} .ring.done b{color:var(--cyan)}
+.ring.waitp{filter:drop-shadow(0 0 7px rgba(156,144,255,.45))} .ring.waitp .fg{stroke:var(--violet)} .ring.waitp b{color:var(--violet)}
+.ring.low .fg{stroke:var(--red)} .ring.low b{color:var(--red)}
+@keyframes dash{to{stroke-dashoffset:var(--off,0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);margin-right:6px;animation:pulse 1.5s ease-in-out infinite;vertical-align:1px}
+.note{margin-top:22px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+.note a{color:var(--cyan)}
+.cta{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--cyan);color:var(--ground);border:0;border-radius:10px;font:600 14px/1 var(--body);padding:12px 20px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--cyan);border:1px solid rgba(63,224,208,.4)}
+.btn.ghost:hover{background:rgba(63,224,208,.08)}
+#loading{color:var(--muted);font:500 13px/1.5 var(--mono);padding:16px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:spin .9s linear infinite;vertical-align:-2px;margin-right:8px}
+.credit{margin-top:14px;padding:14px 18px;background:rgba(156,144,255,.07);border:1px solid rgba(156,144,255,.2);border-radius:12px;color:var(--muted);font-size:13px}
+.credit b{color:var(--violet)}
+</style>
+</head>
+<body>
+<div class="glowfx" aria-hidden="true"></div>
+<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FE0D0"/><stop offset="1" stop-color="#9C90FF"/></linearGradient></defs></svg>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="./icon.png" alt="">FALQBIT</a>
+    <nav class="pages" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="./airdrop.html" class="active">Airdrop</a>
+      <a href="./referrals.html">Referrals</a>
+      <a href="./app.html">App</a>
+      <a href="./unlock.html">Unlock</a>
+    </nav>
+  </header>
+
+  <p class="eyebrow">First Buy Match airdrop <span class="live-chip"><span class="live-dot"></span> Live now</span></p>
+  <h1 class="hero">Buy once. <em>Double your position.</em></h1>
+  <p class="lede">Every wallet buying FALQBIT on Tinyman <b>for the first time</b> receives an equal-amount airdrop — a <b>1:1 match</b> up to <b>2,000,000 FALQBIT</b> per wallet. Hold for <b>3 days</b> and the match arrives automatically from the public Rewards account. Runs until the <b>750M FALQBIT budget</b> is depleted. Stackable with the <a href="./referrals.html">referral program</a>.</p>
+
+  <div class="cta">
+    <a class="btn" href="https://app.tinyman.org/swap?asset_in=0&amp;asset_out=3760920399" target="_blank" rel="noopener">🛒 Buy on Tinyman →</a>
+    <a class="btn ghost" href="./#how">How to unlock first</a>
+  </div>
+
+  <div class="strip">
+    <div class="sbox hl"><p class="k">Budget left</p><b id="s-left">…</b><span id="s-left-sub">of 750M FALQBIT</span></div>
+    <div class="sbox"><p class="k">First-time buyers</p><b id="s-buyers">…</b><span>new wallets since launch</span></div>
+    <div class="sbox amber"><p class="k">Qualifying now</p><b id="s-qual">…</b><span>holding · 3-day clock</span></div>
+    <div class="sbox"><p class="k">Match paid</p><b id="s-paid">…</b><span id="s-paid-sub">FALQBIT distributed</span></div>
+  </div>
+
+  <div class="progress">
+    <div class="pk"><span>Budget progress</span><span id="p-right">… / 750,000,000</span></div>
+    <div class="pbar"><div class="pfill" id="p-fill" style="width:0%"></div></div>
+    <p class="pnote" id="p-note">Loading on-chain data…</p>
+  </div>
+
+  <div class="steps">
+    <article class="step">
+      <div class="ico">🆕</div>
+      <span class="n">STEP 1</span>
+      <h3>New wallet only</h3>
+      <p>The wallet must have <b>no prior FALQBIT history</b>. Checked on-chain against the full FALQBIT asset history — no sign-ups, no forms.</p>
+      <span class="tag">First-time buyers</span>
+    </article>
+    <article class="step">
+      <div class="ico">🛒</div>
+      <span class="n">STEP 2</span>
+      <h3>Buy on Tinyman</h3>
+      <p>Buy <b>1M+ FALQBIT</b> on the Tinyman pool. The match is calculated 1:1 up to a cap of <b>2M per wallet</b>. Bigger buys still count — only the first 2M are matched.</p>
+      <span class="tag">Min 1M · Cap 2M</span>
+    </article>
+    <article class="step">
+      <div class="ico">💰</div>
+      <span class="n">STEP 3</span>
+      <h3>Hold 3 days · get match</h3>
+      <p>Keep your balance at or above <b>1M FALQBIT for 3 days</b> after the buy. The match is sent automatically from the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>.</p>
+      <span class="tag">Auto-payout · per wallet</span>
+    </article>
+  </div>
+
+  <div class="lb">
+    <h3>Live activity · first-time buyers</h3>
+    <p class="sub">Every qualifying buy and its 3-day hold clock, straight from the chain. Newest first.</p>
+    <div id="loading"><span class="spin"></span>Reading the chain…</div>
+    <ul class="refs" id="act-list"></ul>
+  </div>
+
+  <div class="credit">
+    💡 <b>Community-suggested mechanic</b> — thank you Contey (from our Telegram community) for the idea.
+  </div>
+
+  <p class="note">Every rule is enforced against the blockchain itself: first-time status is checked against the FALQBIT asset's full transfer history, balances are replayed from transfer records, and each payout carries a note (<code style="color:var(--cyan)">falqbit-airdrop:</code>) naming the qualifying wallet — so double payments are impossible and anyone can audit the whole program on the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. Project wallets are excluded. The campaign runs until the 750M budget is depleted — first to buy, first to be matched.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var IDX = "https://mainnet-idx.4160.nodely.dev";
+  var IDX_FB = "https://mainnet-idx.algonode.cloud";
+  function $(id) { return document.getElementById(id); }
+  function fmt(n, d) { return n.toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function short(a) { return a ? a.slice(0, 5) + "…" + a.slice(-5) : "—"; }
+  function f2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtCd(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return d + "d " + f2(h) + ":" + f2(m) + ":" + f2(x);
+  }
+  function fmtAmt(n) {
+    if (n >= 1e9) return (n/1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n/1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
+    return fmt(n);
+  }
+  var _cache = {};
+  function fetchJSON(url) {
+    if (_cache[url] && Date.now() - _cache[url].t < 30000) return Promise.resolve(_cache[url].d);
+    var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { _cache[url] = { t: Date.now(), d: d }; return d; })
+      .catch(function (e) {
+        if (fb) return fetch(fb).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { _cache[url] = { t: Date.now(), d: d }; return d; });
+        throw e;
+      });
+  }
+
+  var CFG = null, NET = null, A = null;
+  var EXCLUDED = {};
+  var MICRO = 1e6;
+
+  fetch("./falqbit-config.json").then(function (r) { return r.json(); }).then(function (cfg) {
+    CFG = cfg; NET = cfg.mainnet; A = cfg.airdrop;
+    if (!A) { $("loading").innerHTML = "Airdrop config missing — please try again shortly."; return; }
+    [NET.project, NET.team, NET.rewards, NET.pool, NET.app_address].forEach(function (a) { EXCLUDED[a] = 1; });
+    load();
+  }).catch(function () { $("loading").innerHTML = "Could not load program config."; });
+
+  function pageAll(url, cap) {
+    function page(next, acc) {
+      acc = acc || [];
+      return fetchJSON(url + (next ? "&next=" + encodeURIComponent(next) : "")).then(function (j) {
+        j = j || {}; acc = acc.concat(j.transactions || []);
+        if (j["next-token"] && (j.transactions || []).length && acc.length < (cap || 10000)) return page(j["next-token"], acc);
+        return acc;
+      });
+    }
+    return page();
+  }
+
+  function decodeNote(n) { try { return atob(n); } catch (e) { return ""; } }
+
+  // --- extract FALQBIT axfers OUT of the pool (both outer and inner) ---
+  // For each txn involving the pool, scan for axfer of FALQBIT where sender is pool.
+  function extractPoolBuys(txns) {
+    var out = [];
+    txns.forEach(function (t) {
+      var seen = {};
+      function check(tx, groupId) {
+        var ax = tx["asset-transfer-transaction"];
+        if (ax && ax["asset-id"] === NET.asset_id && tx.sender === NET.pool) {
+          var rcv = ax.receiver;
+          // skip excluded wallets
+          if (EXCLUDED[rcv]) return;
+          // key by txid-like identifier so we don't double-count
+          var key = (tx.id || groupId) + ":" + rcv + ":" + ax.amount;
+          if (seen[key]) return;
+          seen[key] = 1;
+          out.push({
+            addr: rcv,
+            amount: ax.amount,
+            t: tx["round-time"] || (t["round-time"] || 0),
+            txid: tx.id || t.id || groupId
+          });
+        }
+      }
+      // outer txn
+      check(t, t.id);
+      // inner txns (Tinyman v2 puts the real transfer inside)
+      (t["inner-txns"] || []).forEach(function (it) { check(it, t.id); });
+    });
+    return out;
+  }
+
+  // Replay balance since the airdrop start — is this wallet still holding >= cap or >= bought?
+  // We use min_buy as threshold (same spirit as the referral min).
+  function accountState(addr, boughtAt) {
+    var min = A.min_buy;
+    return Promise.all([
+      fetchJSON(IDX + "/v2/accounts/" + addr).catch(function () { return null; }),
+      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=1000", 3000)
+    ]).then(function (res) {
+      var acct = res[0] && res[0].account ? res[0].account : null;
+      var assets = acct && acct.assets ? acct.assets : [];
+      var holding = null;
+      for (var i = 0; i < assets.length; i++) {
+        if (assets[i]["asset-id"] === NET.asset_id) { holding = assets[i]; break; }
+      }
+      var cur = holding ? Number(holding.amount) : 0;
+      var txs = (res[1] || []).slice();
+      txs.sort(function (a, b) { return a["round-time"] - b["round-time"]; }); // oldest first
+
+      // Find earliest FALQBIT txn (any axfer, inner or outer) for this wallet
+      var firstAt = null;
+      for (var i = 0; i < txs.length; i++) {
+        var t = txs[i], ax = t["asset-transfer-transaction"];
+        if (ax && (ax.receiver === addr || t.sender === addr) && ax["asset-id"] === NET.asset_id) {
+          firstAt = t["round-time"]; break;
+        }
+        // check inner txns too
+        var innerFound = false;
+        (t["inner-txns"] || []).forEach(function (it) {
+          if (innerFound) return;
+          var ia = it["asset-transfer-transaction"];
+          if (ia && ia["asset-id"] === NET.asset_id && (ia.receiver === addr || it.sender === addr)) {
+            firstAt = t["round-time"]; innerFound = true;
+          }
+        });
+        if (firstAt !== null) break;
+      }
+
+      return { bal: cur, below: cur < min, firstAt: firstAt, holdStart: boughtAt };
+    }).catch(function () { return { bal: null, below: true, firstAt: null, holdStart: boughtAt }; });
+  }
+
+  var BUYS = [];      // all first-time buys: {addr, amount, t, matchAmt}
+  var STATES = {};    // addr -> state
+  var PAID = {};      // addr -> {amount, t}
+
+  function load() {
+    var startT = Date.parse(A.start) / 1000;
+    var afterTimeIso = new Date(startT * 1000).toISOString();
+
+    // 1) Query all FALQBIT axfer transactions involving the pool since the airdrop start.
+    var pQ = pageAll(
+      IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
+      20000
+    );
+    // Fallback: also query the pool account's transactions (catches different indexer interpretations)
+    var pPool = pageAll(
+      IDX + "/v2/accounts/" + NET.pool + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
+      20000
+    );
+    // 2) Query all airdrop payouts from the Rewards account.
+    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 20000);
+
+    Promise.all([pQ, pPool, pPaid]).then(function (res) {
+      // Merge and dedupe candidate pool-outbound txns
+      var raw = (res[0] || []).concat(res[1] || []);
+      var seenTx = {};
+      var merged = [];
+      raw.forEach(function (t) {
+        var k = t.id || JSON.stringify([t.sender, t["round-time"], (t["asset-transfer-transaction"]||{}).amount]);
+        if (seenTx[k]) return;
+        seenTx[k] = 1;
+        merged.push(t);
+      });
+      var extracted = extractPoolBuys(merged);
+
+      // Keep only buys at/after airdrop start
+      extracted = extracted.filter(function (x) { return x.t >= startT; });
+
+      // For each receiver, keep only the EARLIEST buy from the pool in this window
+      var earliestByAddr = {};
+      extracted.forEach(function (x) {
+        if (!earliestByAddr[x.addr] || x.t < earliestByAddr[x.addr].t) earliestByAddr[x.addr] = x;
+      });
+
+      // Collect payouts
+      (res[2] || []).forEach(function (t) {
+        var ax = t["asset-transfer-transaction"];
+        if (!ax || ax["asset-id"] !== NET.asset_id || t.sender !== NET.rewards) return;
+        var note = decodeNote(t.note || "");
+        if (note.indexOf(A.payout_note_prefix) !== 0) return;
+        var addr = note.slice(A.payout_note_prefix.length).trim();
+        if (!/^[A-Z2-7]{58}$/.test(addr)) return;
+        PAID[addr] = { amount: ax.amount, t: t["round-time"], to: ax.receiver };
+      });
+
+      // Convert to BUYS candidates (we still need to confirm "first-time" by checking wallet history)
+      BUYS = Object.keys(earliestByAddr).map(function (a) { return earliestByAddr[a]; });
+
+      // Early render with provisional stats (we'll refine once we confirm first-time)
+      renderStats();
+      return loadStates();
+    }).then(function () {
+      // After checking states, keep only confirmed first-time buyers
+      BUYS = BUYS.filter(function (b) {
+        var st = STATES[b.addr];
+        if (!st) return false;
+        // first-time means the wallet's EARLIEST FALQBIT txn is this buy (or within ~5 min of it)
+        if (st.firstAt === null) return false;
+        return Math.abs(st.firstAt - b.t) <= 300; // 5-min tolerance for inner/outer timestamp jitter
+      });
+      // Apply cap: the match amount is min(bought, cap)
+      BUYS.forEach(function (b) {
+        b.matchAmt = Math.min(b.amount, A.cap_per_wallet);
+      });
+      // Newest first for display
+      BUYS.sort(function (x, y) { return y.t - x.t; });
+      renderStats();
+      renderActivity();
+    }).catch(function (e) {
+      console.error(e);
+      $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
+    });
+  }
+
+  function loadStates() {
+    var chain = Promise.resolve();
+    var addrs = BUYS.map(function (b) { return b; });
+    var chunks = [];
+    for (var i = 0; i < addrs.length; i += 6) chunks.push(addrs.slice(i, i + 6));
+    chunks.forEach(function (ck) {
+      chain = chain.then(function () {
+        return Promise.all(ck.map(function (b) {
+          return accountState(b.addr, b.t).then(function (st) { STATES[b.addr] = st; });
+        }));
+      });
+    });
+    return chain;
+  }
+
+  function statusOf(b) {
+    var paid = PAID[b.addr];
+    if (paid) return { k: "paid", label: "paid · +" + fmtAmt(paid.amount / MICRO) + " FALQBIT", pct: 100 };
+    var st = STATES[b.addr];
+    if (!st) return { k: "wait", label: "checking…", pct: 0 };
+    if (st.bal === null) return { k: "wait", label: "checking…", pct: 0 };
+    if (st.below) return { k: "low", label: "below 1M — clock stopped", pct: 0 };
+    var now = Math.floor(Date.now() / 1000);
+    var held = now - b.t, need = A.hold_days * 86400;
+    if (held >= need) return { k: "wait", label: "qualified · auto-payout shortly", pct: 100 };
+    var days = Math.floor(held / 86400);
+    return { k: "qual", label: "holding", pct: Math.round(held / need * 100), days: days, until: (b.t + need) * 1000 };
+  }
+
+  function renderStats() {
+    // Numbers
+    var buyers = BUYS.length;
+    // Paid count = unique addrs in PAID that are also in our BUYS set (be safe)
+    var buyerAddrs = {};
+    BUYS.forEach(function (b) { buyerAddrs[b.addr] = 1; });
+    var paidAmt = 0, paidN = 0;
+    Object.keys(PAID).forEach(function (a) {
+      if (!buyerAddrs[a]) return;
+      paidN++;
+      paidAmt += PAID[a].amount;
+    });
+    // Qualifying now (holding, below cap of hold time)
+    var qualifying = 0;
+    BUYS.forEach(function (b) {
+      if (PAID[b.addr]) return;
+      var st = STATES[b.addr];
+      if (!st || st.below) return;
+      qualifying++;
+    });
+    // Reserved = sum of pending matches (not yet paid, still qualifying)
+    var reserved = 0;
+    BUYS.forEach(function (b) {
+      if (PAID[b.addr]) return;
+      var st = STATES[b.addr];
+      if (!st || st.below) return;
+      reserved += (b.matchAmt || Math.min(b.amount, A.cap_per_wallet));
+    });
+    var usedMicro = paidAmt + reserved;
+    var leftMicro = Math.max(0, A.budget * MICRO - usedMicro);
+    var pct = Math.min(100, (usedMicro / (A.budget * MICRO)) * 100);
+
+    $("s-left").textContent = fmtAmt(leftMicro / MICRO);
+    $("s-left-sub").textContent = "of " + fmtAmt(A.budget) + " FALQBIT";
+    $("s-buyers").textContent = fmt(buyers);
+    $("s-qual").textContent = fmt(qualifying);
+    $("s-paid").textContent = fmtAmt(paidAmt / MICRO);
+    $("s-paid-sub").textContent = fmt(paidN) + " wallets · FALQBIT distributed";
+
+    $("p-fill").style.width = pct + "%";
+    $("p-right").textContent = fmtAmt(usedMicro / MICRO) + " / " + fmtAmt(A.budget) + " FALQBIT allocated";
+    if (buyers === 0) {
+      $("p-note").innerHTML = "No qualifying buys recorded yet — the match is open to the first wallets to buy.";
+    } else {
+      $("p-note").innerHTML = "<b>" + fmt(buyers) + "</b> first-time buyer" + (buyers === 1 ? "" : "s") + " in · <b>" + pct.toFixed(2) + "%</b> of budget allocated";
+    }
+  }
+
+  var LIVE = [];
+  function ringHtml(cls, pct, label) {
+    return '<span class="ring ' + cls + '" style="--off:' + (100 - pct) + '"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17" pathLength="100"/><circle class="fg" cx="20" cy="20" r="17" pathLength="100"/></svg><b>' + label + '</b></span>';
+  }
+
+  function renderActivity() {
+    $("loading").style.display = "none";
+    var list = $("act-list");
+    if (!BUYS.length) {
+      list.innerHTML = '<li><span class="muted">No qualifying first-time buys yet — be the first and the match is yours! 🎁</span></li>';
+      return;
+    }
+    LIVE = [];
+    var rows = BUYS.slice(0, 50).map(function (b, i) {
+      var s = statusOf(b);
+      var ring, sub;
+      if (s.k === "paid") { ring = ringHtml("done", 100, "✓"); sub = '<div class="rsub paid">' + s.label + '</div>'; }
+      else if (s.k === "qual") {
+        ring = ringHtml("live", s.pct, s.days + "/" + A.hold_days);
+        sub = '<div class="rsub qual"><span class="livedot"></span>holding · <span class="tick" id="live-' + i + '">…</span> to payout</div>';
+        LIVE.push({ id: "live-" + i, until: s.until });
+      }
+      else if (s.k === "low") { ring = ringHtml("low", 8, "!"); sub = '<div class="rsub low">' + s.label + "</div>"; }
+      else { ring = ringHtml("waitp", 100, "✓"); sub = '<div class="rsub wait">' + s.label + '</div>'; }
+      var matchAmt = b.matchAmt || Math.min(b.amount, A.cap_per_wallet);
+      var ago = ((Date.now() / 1000) - b.t);
+      var agoStr = ago < 60 ? "just now"
+                 : ago < 3600 ? Math.floor(ago/60) + "m ago"
+                 : ago < 86400 ? Math.floor(ago/3600) + "h ago"
+                 : Math.floor(ago/86400) + "d ago";
+      var amtHtml = '<span class="ramt">' + fmtAmt(b.amount / MICRO) + ' FALQBIT<span class="as">match: +' + fmtAmt(matchAmt / MICRO) + '</span></span>';
+      return '<li>' + ring + '<span class="rinfo"><span class="raddr">' + short(b.addr) + '</span> <span class="muted" style="font-size:11px">· first buy · ' + agoStr + '</span>' + sub + '</span>' + amtHtml + '</li>';
+    });
+    list.innerHTML = rows.join("");
+    if (LIVE.length && !renderActivity._t) {
+      renderActivity._t = setInterval(function () {
+        LIVE.forEach(function (l) { var el = $(l.id); if (el) el.textContent = fmtCd(l.until - Date.now()); });
+      }, 1000);
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -14,6 +14,15 @@
     "payout_note_referrer_prefix": "falqbit-refpay-r:",
     "payout_note_referred_prefix": "falqbit-refpay-f:"
   },
+  "airdrop": {
+    "name": "First Buy Match",
+    "start": "2026-12-17T01:00:00Z",
+    "budget": 750000000,
+    "min_buy": 1000000,
+    "cap_per_wallet": 2000000,
+    "hold_days": 3,
+    "payout_note_prefix": "falqbit-airdrop:"
+  },
   "mainnet": {
     "app_id": 3760919863,
     "app_address": "MJJGX5SJORJGN4ZSVFSI6MLKWWZ2FJM7IAWX7ZM4UPISZNXCRVKIQ4Q24M",
