@@ -1586,7 +1586,8 @@ $("p-go").addEventListener("click", async () => {
 });
 
 // QR scanning: BarcodeDetector where available, jsQR otherwise
-let stream = null, scanning = false;
+// (var, not let — this is referenced from stopScan() which can be called at startup via show() from a URL hash)
+var stream = null, scanning = false;
 function stopScan() {
   scanning = false;
   if (stream) { stream.getTracks().forEach((tr) => tr.stop()); stream = null; }
