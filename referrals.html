@@ -311,8 +311,9 @@ ul.refs li:last-child{border-bottom:0}
     .nt-title{fill:#E8ECF6;font:600 11px var(--mono);letter-spacing:.06em}
     .nt-row{fill:#A9B4D0;font:500 10.5px var(--mono);letter-spacing:.04em}
     .nt-val{fill:#3FE0D0;font:600 10.5px var(--mono)}
-    .star{fill:rgba(156,144,255,.12)}
-    .star-bright{fill:rgba(63,224,208,.25)}
+    .star{fill:rgba(169,180,208,.18)}
+    .star-med{fill:rgba(169,180,208,.4)}
+    .star-bright{fill:rgba(63,224,208,.65);filter:url(#ng-glow)}
     @media (max-width:640px){
       .net-title{font-size:20px}
       .ns b{font-size:18px}
@@ -535,9 +536,97 @@ ul.refs li:last-child{border-bottom:0}
       renderActivity();
       renderBoard();
       renderNetwork();
+      loadAirdropMatches(); // augment rewards stat with airdrop match totals
     }).catch(function () {
       $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
     });
+  }
+
+  /* ---- Airdrop matches (augments net-rewards on the Network card) ---- */
+  var REFERRAL_REWARDS_TOTAL = 0; // set in renderNetwork/buildNetwork; used as base
+  function loadAirdropMatches() {
+    if (!CFG || !CFG.airdrop) return;
+    var A = CFG.airdrop;
+    var startT = Date.parse(A.start) / 1000;
+    var afterTimeIso = new Date(startT * 1000).toISOString();
+    var MICRO = 1e6;
+    var capMicro = A.cap_per_wallet * MICRO;
+
+    pageAll(
+      IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
+      20000
+    ).then(function (txns) {
+      // Extract pool-outbound FALQBIT: earliest buy per receiver
+      var earliest = {};
+      txns.forEach(function (t) {
+        var seen = {};
+        function check(tx) {
+          var ax = tx["asset-transfer-transaction"];
+          if (!ax || ax["asset-id"] !== NET.asset_id || tx.sender !== NET.pool) return;
+          var rcv = ax.receiver;
+          if (EXCLUDED[rcv]) return;
+          var tt = t["round-time"] || tx["round-time"] || 0;
+          if (tt < startT) return;
+          var key = rcv + ":" + ax.amount + ":" + tt;
+          if (seen[key]) return;
+          seen[key] = 1;
+          if (!earliest[rcv] || tt < earliest[rcv].t) earliest[rcv] = { amount: ax.amount, t: tt };
+        }
+        check(t);
+        (t["inner-txns"] || []).forEach(check);
+      });
+
+      var candidates = Object.keys(earliest);
+      if (!candidates.length) return 0;
+
+      // Verify first-time for each candidate in parallel (chunked)
+      var totalMatch = 0;
+      var chain = Promise.resolve();
+      for (var i = 0; i < candidates.length; i += 6) {
+        (function (chunk) {
+          chain = chain.then(function () {
+            return Promise.all(chunk.map(function (addr) {
+              return pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=100", 300)
+                .then(function (txs) {
+                  txs.sort(function (a, b) { return a["round-time"] - b["round-time"]; });
+                  var firstReceivedAt = null;
+                  for (var k = 0; k < txs.length; k++) {
+                    var t = txs[k], ax = t["asset-transfer-transaction"];
+                    if (ax && ax.receiver === addr && ax["asset-id"] === NET.asset_id && ax.amount > 0) {
+                      firstReceivedAt = t["round-time"]; break;
+                    }
+                    var found = false;
+                    (t["inner-txns"] || []).forEach(function (it) {
+                      if (found) return;
+                      var ia = it["asset-transfer-transaction"];
+                      if (ia && ia["asset-id"] === NET.asset_id && ia.receiver === addr && ia.amount > 0) {
+                        firstReceivedAt = t["round-time"]; found = true;
+                      }
+                    });
+                    if (firstReceivedAt !== null) break;
+                  }
+                  if (firstReceivedAt !== null && firstReceivedAt >= startT) {
+                    totalMatch += Math.min(earliest[addr].amount, capMicro);
+                  }
+                })
+                .catch(function () {});
+            }));
+          });
+        })(candidates.slice(i, i + 6));
+      }
+
+      return chain.then(function () { return totalMatch / MICRO; });
+    }).then(function (airdropMatches) {
+      if (!airdropMatches || !$("net-rewards")) return;
+      var total = REFERRAL_REWARDS_TOTAL + airdropMatches;
+      function fmtKMB(n) {
+        if (n >= 1e9) return (n/1e9).toFixed(2) + "B";
+        if (n >= 1e6) return (n/1e6).toFixed(2) + "M";
+        if (n >= 1e3) return (n/1e3).toFixed(0) + "K";
+        return Math.round(n).toLocaleString("en-US");
+      }
+      $("net-rewards").textContent = fmtKMB(total);
+    }).catch(function () { /* silent */ });
   }
 
   /* ---- THE NETWORK · force-directed referral graph ---- */
@@ -635,7 +724,8 @@ ul.refs li:last-child{border-bottom:0}
     $("net-wallets").textContent = fmt(walletCount);
     $("net-refs").textContent = fmt(refCount);
     $("net-depth").textContent = fmt(maxDepth);
-    $("net-rewards").textContent = fmtK(paidAmt + reserved);
+    REFERRAL_REWARDS_TOTAL = paidAmt + reserved; // base for airdrop augmentation
+    $("net-rewards").textContent = fmtK(REFERRAL_REWARDS_TOTAL);
 
     $("net-empty").hidden = walletCount > 0;
   }
@@ -653,12 +743,54 @@ ul.refs li:last-child{border-bottom:0}
     var g = $("net-stars"); if (!g) return;
     if (g.childNodes.length > 0) return; // once
     var s = "";
-    for (var i = 0; i < 80; i++) {
+
+    // Nebula clouds (soft colored glows - drawn first, behind everything)
+    s += '<circle cx="180" cy="160" r="260" fill="rgba(156,144,255,0.04)"/>';
+    s += '<circle cx="720" cy="420" r="300" fill="rgba(63,224,208,0.035)"/>';
+    s += '<circle cx="480" cy="80" r="220" fill="rgba(156,144,255,0.025)"/>';
+    s += '<circle cx="820" cy="100" r="180" fill="rgba(63,224,208,0.025)"/>';
+    s += '<circle cx="120" cy="450" r="200" fill="rgba(156,144,255,0.03)"/>';
+
+    // Stars — generate with varied sizes, keep bright ones for constellation lines
+    var stars = [];
+    for (var i = 0; i < 180; i++) {
       var x = Math.random() * NET_W, y = Math.random() * NET_H;
-      var r = Math.random() < 0.15 ? (1 + Math.random() * 1.4) : (0.4 + Math.random() * 0.7);
-      var cls = Math.random() < 0.15 ? "star-bright" : "star";
-      s += '<circle class="' + cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2) + '"/>';
+      var rr = Math.random();
+      var isBright = rr < 0.07;
+      var isMedium = !isBright && rr < 0.25;
+      var r = isBright ? (1.4 + Math.random() * 1.3) :
+               isMedium ? (0.7 + Math.random() * 0.6) :
+                          (0.25 + Math.random() * 0.4);
+      var cls = isBright ? "star-bright" : (isMedium ? "star-med" : "star");
+      stars.push({ x: x, y: y, r: r, bright: isBright });
+      s += '<circle class="' + cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2) + '"';
+      if (isBright || (isMedium && Math.random() < 0.3)) {
+        var delay = (Math.random() * 4).toFixed(1);
+        var dur = (2.5 + Math.random() * 3.5).toFixed(1);
+        s += '><animate attributeName="opacity" values="0.35;1;0.35" dur="' + dur + 's" begin="' + delay + 's" repeatCount="indefinite"/></circle>';
+      } else {
+        s += '/>';
+      }
     }
+
+    // Cosmic web — faint constellation lines between nearby bright stars
+    var bright = stars.filter(function (s) { return s.bright; });
+    var links = 0, maxLinks = 14;
+    for (var i = 0; i < bright.length && links < maxLinks; i++) {
+      var nearest = null, nearestD = Infinity;
+      for (var j = 0; j < bright.length; j++) {
+        if (i === j) continue;
+        var dx = bright[j].x - bright[i].x, dy = bright[j].y - bright[i].y;
+        var d = Math.sqrt(dx*dx + dy*dy);
+        if (d > 60 && d < 220 && d < nearestD) { nearestD = d; nearest = bright[j]; }
+      }
+      if (nearest) {
+        var col = Math.random() < 0.5 ? "rgba(63,224,208,0.07)" : "rgba(156,144,255,0.07)";
+        s += '<line x1="' + bright[i].x.toFixed(1) + '" y1="' + bright[i].y.toFixed(1) + '" x2="' + nearest.x.toFixed(1) + '" y2="' + nearest.y.toFixed(1) + '" stroke="' + col + '" stroke-width="0.5"/>';
+        links++;
+      }
+    }
+
     g.innerHTML = s;
   }
 
