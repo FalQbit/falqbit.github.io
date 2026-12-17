@@ -192,7 +192,8 @@ ul.refs li:last-child{border-bottom:0}
         <h2 class="net-title">Every wallet. Every connection. <em>Live.</em></h2>
       </div>
       <div class="net-stats">
-        <div class="ns"><span class="k">Wallets</span><b id="net-wallets">—</b></div>
+        <div class="ns"><span class="k">Holders</span><b id="net-holders">—</b></div>
+        <div class="ns"><span class="k">In network</span><b id="net-wallets">—</b></div>
         <div class="ns"><span class="k">Referrals</span><b id="net-refs">—</b></div>
         <div class="ns"><span class="k">Max depth</span><b id="net-depth">—</b></div>
         <div class="ns"><span class="k">Rewards flowing</span><b id="net-rewards">—</b></div>
@@ -240,6 +241,8 @@ ul.refs li:last-child{border-bottom:0}
         </defs>
         <!-- Starfield background -->
         <g id="net-stars"></g>
+        <!-- Holder dots (all FALQBIT holders, behind the referral network) -->
+        <g id="net-holder-dots"></g>
         <!-- Edges (behind nodes) -->
         <g id="net-edges"></g>
         <!-- Flowing particles -->
@@ -263,7 +266,8 @@ ul.refs li:last-child{border-bottom:0}
       <span class="lgd"><span class="dot dot-amber"></span> Holding · in 3-day clock</span>
       <span class="lgd"><span class="dot dot-red"></span> Below 1M · clock stopped</span>
       <span class="lgd"><span class="dot dot-core"></span> Referrer only · no activity yet</span>
-      <span class="lgd-note">Size scales with referrals made · hover any node for details</span>
+      <span class="lgd"><span class="dot dot-holder"></span> Holder · not in network</span>
+      <span class="lgd-note">Bright nodes = referral network · dim dots = other holders · hover any for details</span>
     </div>
   </section>
   <style>
@@ -295,6 +299,9 @@ ul.refs li:last-child{border-bottom:0}
     .dot-amber{background:#F5B942;box-shadow:0 0 6px #F5B942}
     .dot-red{background:#FF7A7A;box-shadow:0 0 6px #FF7A7A}
     .dot-core{background:var(--line);border:1px solid var(--muted)}
+    .dot-holder{background:rgba(169,180,208,.5);box-shadow:0 0 4px rgba(169,180,208,.4)}
+    .nh-dot{cursor:pointer;transition:transform .15s ease}
+    .nh-dot:hover{transform:scale(1.4)}
     .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
     /* SVG classes */
     .nn-group{cursor:pointer}
@@ -415,14 +422,24 @@ ul.refs li:last-child{border-bottom:0}
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return d + "d " + f2(h) + ":" + f2(m) + ":" + f2(x);
   }
+  // Two-layer cache: in-memory (fast) + localStorage (persists across page loads)
+  // Chain data doesn't change second-to-second; a 90s TTL cuts most re-fetches.
   var _cache = {};
+  var CACHE_TTL = 90 * 1000;          // normal freshness window
+  var STALE_MAX = 10 * 60 * 1000;     // emergency fallback if all fetches fail
+  function _ssGet(k) { try { var v = localStorage.getItem("fqr:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqr:" + k, JSON.stringify(v)); } catch {} }
   function fetchJSON(url) {
-    if (_cache[url] && Date.now() - _cache[url].t < 30000) return Promise.resolve(_cache[url].d);
+    var hit = _cache[url] || _ssGet(url);
+    if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
     var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
+    function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { _cache[url] = { t: Date.now(), d: d }; return d; })
+      .then(store)
       .catch(function (e) {
-        if (fb) return fetch(fb).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { _cache[url] = { t: Date.now(), d: d }; return d; });
+        if (fb) return fetch(fb).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(store)
+          .catch(function () { if (hit && Date.now() - hit.t < STALE_MAX) return hit.d; throw e; });
+        if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
         throw e;
       });
   }
@@ -538,9 +555,143 @@ ul.refs li:last-child{border-bottom:0}
       renderBoard();
       renderNetwork();
       loadAirdropMatches(); // augment rewards stat with airdrop match totals
+      loadAllHolders();     // Universe mode: show all FALQBIT holders as background stars
     }).catch(function () {
       $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
     });
+  }
+
+  /* ---- Universe mode: fetch every FALQBIT holder on-chain and render as background stars ---- */
+  var NET_HOLDERS = [];
+  function loadAllHolders() {
+    if (!NET || !NET.asset_id) return;
+    var all = [];
+    function page(next) {
+      var url = IDX + "/v2/assets/" + NET.asset_id + "/balances?limit=1000&currency-greater-than=0" + (next ? "&next=" + encodeURIComponent(next) : "");
+      return fetchJSON(url).then(function (j) {
+        all = all.concat(j.balances || []);
+        if (j["next-token"] && (j.balances || []).length && all.length < 10000) return page(j["next-token"]);
+        return all;
+      });
+    }
+    page().then(function (balances) {
+      var live = balances.filter(function (b) { return !b.deleted && b.amount > 0 && !EXCLUDED[b.address]; });
+      // Keep only holders not already in the referral network (they're rendered as bright planets)
+      NET_HOLDERS = live.filter(function (b) { return !NET_GRAPH.nodes[b.address]; });
+      NET_HOLDERS.sort(function (a, b) { return b.amount - a.amount; }); // biggest first for z-order
+      $("net-holders").textContent = fmt(live.length);
+      paintHolders();
+    }).catch(function () { /* silent — stars just won't appear */ });
+  }
+
+  // Simple deterministic hash for stable scattering
+  function _netHash(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function paintHolders() {
+    var g = $("net-holder-dots"); if (!g) return;
+    if (!NET_HOLDERS.length) { g.innerHTML = ""; return; }
+    // Size scale based on balance — log-normalized against max
+    var maxBal = NET_HOLDERS[0].amount || 1;
+    var html = "";
+    NET_HOLDERS.forEach(function (h) {
+      var addr = h.address;
+      var h1 = _netHash(addr), h3 = _netHash(addr + "_r");
+      var angle = ((h1 % 36000) / 100) * Math.PI / 180;
+      // Bias outward so holders orbit around the central referral cluster
+      var radiusNorm = Math.pow((h3 % 1000) / 1000, 0.5);
+      var r = 200 + radiusNorm * 160; // 200-360 from center (pushed further out)
+      var x = NET_CX + r * Math.cos(angle);
+      var y = NET_CY + r * Math.sin(angle);
+      // Clamp to bounds
+      x = Math.max(30, Math.min(NET_W - 30, x));
+      y = Math.max(30, Math.min(NET_H - 30, y));
+      // Size: log scale, 1.0-3.2 px (smaller, more star-like)
+      var frac = Math.log(h.amount + 1) / Math.log(maxBal + 1);
+      var size = 1.0 + frac * 2.2;
+      var opacity = 0.18 + frac * 0.32; // 0.18 to 0.50 — much more subtle
+      html += '<circle class="nh-dot" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="rgba(169,180,208,' + opacity.toFixed(2) + ')"/>';
+    });
+    g.innerHTML = html;
+    attachHolderHover();
+  }
+
+  function attachHolderHover() {
+    var dots = document.querySelectorAll('.nh-dot');
+    dots.forEach(function (el) {
+      el.onmouseenter = function () { showHolderTip(el.getAttribute('data-haddr')); };
+      el.onmouseleave = function () {
+        if (!MOBILE_TAPPED) hideNodeTip();
+      };
+      el.onclick = function (ev) {
+        var addr = el.getAttribute('data-haddr');
+        if (!addr) return;
+        if (LAST_HOVER_ADDR === addr && !MOBILE_TAPPED) {
+          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+          return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (MOBILE_TAPPED === addr) {
+          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+          MOBILE_TAPPED = null;
+          hideNodeTip();
+        } else {
+          MOBILE_TAPPED = addr;
+          showHolderTip(addr, true);
+        }
+      };
+      // track hover for touch detection
+      el.addEventListener('mouseenter', function () { LAST_HOVER_ADDR = el.getAttribute('data-haddr'); });
+    });
+  }
+
+  function showHolderTip(addr, isMobileTap) {
+    var h = NET_HOLDERS.find(function (x) { return x.address === addr; });
+    if (!h) return;
+    var tip = $("net-tooltip"); if (!tip) return;
+    var fq = h.amount / 1e6;
+    var fqLabel = fq >= 1e9 ? (fq/1e9).toFixed(2) + "B FALQBIT"
+                : fq >= 1e6 ? (fq/1e6).toFixed(2) + "M FALQBIT"
+                : fq >= 1e3 ? (fq/1e3).toFixed(1) + "K FALQBIT"
+                : Math.round(fq).toLocaleString() + " FALQBIT";
+    // Find this holder's rank among all (we sorted NET_HOLDERS desc)
+    var rank = 0;
+    for (var i = 0; i < NET_HOLDERS.length; i++) { if (NET_HOLDERS[i].address === addr) { rank = i + 1; break; } }
+    var totalCommunityHolders = parseInt($("net-holders").textContent.replace(/,/g, '')) || NET_HOLDERS.length;
+    var rows = [];
+    rows.push({ k: "Type", v: "HOLDER · NOT IN NETWORK" });
+    rows.push({ k: "Balance", v: fqLabel });
+    if (rank > 0) rows.push({ k: "Rank", v: "#" + rank + " of " + fmt(totalCommunityHolders) });
+    // Compute hash-position for tooltip placement
+    var h1 = _netHash(addr), h3 = _netHash(addr + "_r");
+    var angle = ((h1 % 36000) / 100) * Math.PI / 180;
+    var radiusNorm = Math.pow((h3 % 1000) / 1000, 0.55);
+    var rr = 180 + radiusNorm * 160;
+    var nx = Math.max(30, Math.min(NET_W - 30, NET_CX + rr * Math.cos(angle)));
+    var ny = Math.max(30, Math.min(NET_H - 30, NET_CY + rr * Math.sin(angle)));
+    var w = 260;
+    var hintH = isMobileTap ? 22 : 0;
+    var htH = 36 + rows.length * 16 + hintH + 6;
+    var tx = nx + 14, ty = ny - (htH + 10);
+    if (tx + w > NET_W) tx = nx - w - 14;
+    if (ty < 10) ty = ny + 20;
+    var html = '<rect class="nt-bg" x="' + tx + '" y="' + ty + '" width="' + w + '" height="' + htH + '" rx="10"/>';
+    html += '<text class="nt-title" x="' + (tx + 12) + '" y="' + (ty + 18) + '">' + short(addr) + '</text>';
+    rows.forEach(function (r, i) {
+      html += '<text class="nt-row" x="' + (tx + 12) + '" y="' + (ty + 36 + i * 16) + '">' + r.k + '</text>';
+      html += '<text class="nt-val" x="' + (tx + w - 12) + '" y="' + (ty + 36 + i * 16) + '" text-anchor="end">' + r.v + '</text>';
+    });
+    if (isMobileTap) {
+      var hy = ty + 36 + rows.length * 16 + 10;
+      html += '<line x1="' + (tx + 10) + '" y1="' + (hy - 6) + '" x2="' + (tx + w - 10) + '" y2="' + (hy - 6) + '" stroke="rgba(63,224,208,.25)" stroke-width="0.8"/>';
+      html += '<text class="nt-cta" x="' + (tx + w/2) + '" y="' + (hy + 6) + '" text-anchor="middle">Tap again to open on Lora  ↗</text>';
+    }
+    tip.innerHTML = html;
+    tip.style.display = "";
   }
 
   /* ---- Airdrop matches (augments net-rewards on the Network card) ---- */
