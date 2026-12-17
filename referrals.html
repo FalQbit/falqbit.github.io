@@ -300,8 +300,8 @@ ul.refs li:last-child{border-bottom:0}
     .dot-red{background:#FF7A7A;box-shadow:0 0 6px #FF7A7A}
     .dot-core{background:var(--line);border:1px solid var(--muted)}
     .dot-holder{background:rgba(169,180,208,.5);box-shadow:0 0 4px rgba(169,180,208,.4)}
-    .nh-dot{cursor:pointer;transition:transform .15s ease}
-    .nh-dot:hover{transform:scale(1.4)}
+    .nh-dot{cursor:pointer;transition:opacity .15s ease}
+    .nh-dot:hover{opacity:1 !important}
     .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
     /* SVG classes */
     .nn-group{cursor:pointer}
@@ -515,9 +515,9 @@ ul.refs li:last-child{border-bottom:0}
   function load() {
     initConstants();
     var startT = Date.parse(R.start) / 1000, endT = Date.parse(R.end) / 1000;
-    var pRefs = pageAll(IDX + "/v2/transactions?tx-type=pay&note-prefix=" + noteB64(R.note_prefix) + "&address=" + NET.app_address + "&address-role=receiver&limit=1000", 20000);
+    var pRefs = pageAll(IDX + "/v2/transactions?tx-type=pay&note-prefix=" + noteB64(R.note_prefix) + "&address=" + NET.app_address + "&address-role=receiver&limit=1000", 5000);
     // one query, all axfer out of rewards — we filter by note below (covers both prefixes)
-    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 20000);
+    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 5000);
     Promise.all([pRefs, pPaid]).then(function (res) {
       var seen = {};
       (res[0] || []).forEach(function (t) {
@@ -554,8 +554,9 @@ ul.refs li:last-child{border-bottom:0}
       renderActivity();
       renderBoard();
       renderNetwork();
-      loadAirdropMatches(); // augment rewards stat with airdrop match totals
-      loadAllHolders();     // Universe mode: show all FALQBIT holders as background stars
+      // Defer heavy augmentation calls so the page is interactive first
+      setTimeout(function () { loadAirdropMatches(); }, 1500);
+      setTimeout(function () { loadAllHolders(); }, 2500);
     }).catch(function () {
       $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
     });
@@ -613,7 +614,8 @@ ul.refs li:last-child{border-bottom:0}
       var frac = Math.log(h.amount + 1) / Math.log(maxBal + 1);
       var size = 1.0 + frac * 2.2;
       var opacity = 0.18 + frac * 0.32; // 0.18 to 0.50 — much more subtle
-      html += '<circle class="nh-dot" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="rgba(169,180,208,' + opacity.toFixed(2) + ')"/>';
+      // Invisible stroke expands the pointer hit-area without changing the visible size — kills hover flicker
+      html += '<circle class="nh-dot" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="rgba(169,180,208,' + opacity.toFixed(2) + ')" stroke="rgba(0,0,0,0)" stroke-width="8"/>';
     });
     g.innerHTML = html;
     attachHolderHover();
@@ -706,7 +708,7 @@ ul.refs li:last-child{border-bottom:0}
 
     pageAll(
       IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      20000
+      5000
     ).then(function (txns) {
       // Extract pool-outbound FALQBIT: earliest buy per receiver
       var earliest = {};
@@ -734,7 +736,7 @@ ul.refs li:last-child{border-bottom:0}
       // Verify first-time for each candidate in parallel (chunked)
       var totalMatch = 0;
       var chain = Promise.resolve();
-      for (var i = 0; i < candidates.length; i += 6) {
+      for (var i = 0; i < candidates.length; i += 3) {
         (function (chunk) {
           chain = chain.then(function () {
             return Promise.all(chunk.map(function (addr) {
@@ -1201,7 +1203,7 @@ ul.refs li:last-child{border-bottom:0}
       // use the indexer's /v2/accounts/{addr} endpoint and find our asset in the assets array
       // (the /assets/{id} sub-endpoint isn't universally supported on indexer)
       fetchJSON(IDX + "/v2/accounts/" + addr).catch(function () { return null; }),
-      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=1000", 3000)
+      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=500", 1000)
     ]).then(function (res) {
       var acct = res[0] && res[0].account ? res[0].account : null;
       var assets = acct && acct.assets ? acct.assets : [];
@@ -1256,7 +1258,7 @@ ul.refs li:last-child{border-bottom:0}
     // skip states for referrals where BOTH sides are already paid — nothing left to check
     var pending = REFS.filter(function (r) { return !(PAID_REFERRER[r.referred] && PAID_REFERRED[r.referred]); });
     var chunks = [];
-    for (var i = 0; i < pending.length; i += 8) chunks.push(pending.slice(i, i + 8));
+    for (var i = 0; i < pending.length; i += 4) chunks.push(pending.slice(i, i + 4));
     var chain = Promise.resolve();
     chunks.forEach(function (ck) {
       chain = chain.then(function () {

@@ -287,7 +287,7 @@ ul.refs li:last-child{border-bottom:0}
     var min = A.min_buy * MICRO;
     return Promise.all([
       fetchJSON(IDX + "/v2/accounts/" + addr).catch(function () { return null; }),
-      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=1000", 3000)
+      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=500", 1000)
     ]).then(function (res) {
       var acct = res[0] && res[0].account ? res[0].account : null;
       var assets = acct && acct.assets ? acct.assets : [];
@@ -334,15 +334,15 @@ ul.refs li:last-child{border-bottom:0}
     // 1) Query all FALQBIT axfer transactions involving the pool since the airdrop start.
     var pQ = pageAll(
       IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      20000
+      5000
     );
     // Fallback: also query the pool account's transactions (catches different indexer interpretations)
     var pPool = pageAll(
       IDX + "/v2/accounts/" + NET.pool + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      20000
+      5000
     );
     // 2) Query all airdrop payouts from the Rewards account.
-    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 20000);
+    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 5000);
 
     Promise.all([pQ, pPool, pPaid]).then(function (res) {
       // Merge and dedupe candidate pool-outbound txns
@@ -411,7 +411,7 @@ ul.refs li:last-child{border-bottom:0}
     var chain = Promise.resolve();
     var addrs = BUYS.map(function (b) { return b; });
     var chunks = [];
-    for (var i = 0; i < addrs.length; i += 6) chunks.push(addrs.slice(i, i + 6));
+    for (var i = 0; i < addrs.length; i += 3) chunks.push(addrs.slice(i, i + 3));
     chunks.forEach(function (ck) {
       chain = chain.then(function () {
         return Promise.all(ck.map(function (b) {
