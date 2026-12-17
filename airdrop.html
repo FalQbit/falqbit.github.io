@@ -203,37 +203,54 @@ ul.refs li:last-child{border-bottom:0}
     if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
     return fmt(n);
   }
-  // Two-layer cache: in-memory + localStorage. 30s TTL.
+  // Two-layer cache: in-memory + localStorage. 60s TTL — longer to reduce indexer pressure.
   var _cache = {};
-  var CACHE_TTL = 30 * 1000;
-  var STALE_MAX = 15 * 60 * 1000;    // longer stale fallback — rather show slightly old than nothing
-  function _ssGet(k) { try { var v = localStorage.getItem("fqa3:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqa3:" + k, JSON.stringify(v)); } catch {} }
-  function _delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  // Robust fetch: tries primary, falls back to secondary, retries with backoff on rate-limit,
-  // and serves stale cache as a last resort (up to STALE_MAX old).
+  var CACHE_TTL = 60 * 1000;
+  var STALE_MAX = 24 * 60 * 60 * 1000;  // 24h — always better than a dead page
+  var RATE_LIMITED_UNTIL = 0;           // when we hit 429, back off hard and use cache
+  var LAST_FETCH_OK_T = 0;              // timestamp of newest successful fetch (for stale banner)
+  function _ssGet(k) { try { var v = localStorage.getItem("fqa4:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
+  function _ssSet(k, v) { try { localStorage.setItem("fqa4:" + k, JSON.stringify(v)); } catch {} }
+  // Smart fetch: tries primary → fallback (just ONE attempt each, no retries on top).
+  // On 429 (rate limit) we STOP trying for 60s — retries make rate-limits worse.
+  // Falls back to stale cache (up to 24h old) rather than failing the whole page.
   function fetchJSON(url) {
     var hit = _cache[url] || _ssGet(url);
     if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
-    var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
-    function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
-    function tryOne(target) {
-      return fetch(target).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    // Hard back-off: if we were rate-limited recently, don't even try — serve stale
+    if (Date.now() < RATE_LIMITED_UNTIL) {
+      if (hit && Date.now() - hit.t < STALE_MAX) return Promise.resolve(hit.d);
+      return Promise.reject(new Error("rate-limited; no cache"));
     }
-    // 1) primary → 2) fallback → 3) primary retry (1s) → 4) fallback retry (2s) → 5) stale
+    var fb = url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null;
+    function store(d) {
+      var rec = { t: Date.now(), d: d };
+      _cache[url] = rec; _ssSet(url, rec);
+      LAST_FETCH_OK_T = Date.now();
+      return d;
+    }
+    function tryOne(target) {
+      return fetch(target).then(function (r) {
+        if (r.status === 429 || r.status === 503) {
+          // Rate-limited: back off for 60s, do NOT retry — it only makes it worse
+          RATE_LIMITED_UNTIL = Date.now() + 60 * 1000;
+          throw new Error("rate-limited");
+        }
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
+    }
+    // primary → fallback → stale cache (no re-retries; keeps request volume low)
     return tryOne(url).then(store)
       .catch(function (e1) {
-        if (!fb) throw e1;
+        if (!fb || e1.message === "rate-limited") {
+          if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
+          throw e1;
+        }
         return tryOne(fb).then(store)
           .catch(function (e2) {
-            return _delay(1000).then(function () { return tryOne(url); }).then(store)
-              .catch(function (e3) {
-                return _delay(2000).then(function () { return tryOne(fb); }).then(store)
-                  .catch(function (e4) {
-                    if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
-                    throw e4;
-                  });
-              });
+            if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
+            throw e2;
           });
       });
   }
@@ -351,20 +368,26 @@ ul.refs li:last-child{border-bottom:0}
     var startT = Date.parse(A.start) / 1000;
     var afterTimeIso = new Date(startT * 1000).toISOString();
 
-    // 1) Query all FALQBIT axfer transactions involving the pool since the airdrop start.
-    var pQ = pageAll(
-      IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      5000
-    );
-    // Fallback: also query the pool account's transactions (catches different indexer interpretations)
-    var pPool = pageAll(
-      IDX + "/v2/accounts/" + NET.pool + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      5000
-    );
-    // 2) Query all airdrop payouts from the Rewards account.
-    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 5000);
+    // SERIAL queries (not parallel) — reduces peak indexer load, less likely to rate-limit
+    var url1 = IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000";
+    var url2 = IDX + "/v2/accounts/" + NET.pool + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000";
+    var url3 = IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000";
 
-    Promise.all([pQ, pPool, pPaid]).then(function (res) {
+    // Chain them one after another with tiny gaps between
+    pageAll(url1, 5000)
+      .then(function (r1) {
+        return new Promise(function (ok) { setTimeout(function () { ok(r1); }, 150); });
+      })
+      .then(function (r1) {
+        return pageAll(url2, 5000).then(function (r2) { return [r1, r2]; });
+      })
+      .then(function (arr) {
+        return new Promise(function (ok) { setTimeout(function () { ok(arr); }, 150); });
+      })
+      .then(function (arr) {
+        return pageAll(url3, 5000).then(function (r3) { return [arr[0], arr[1], r3]; });
+      })
+      .then(function (res) {
       // Merge and dedupe candidate pool-outbound txns
       var raw = (res[0] || []).concat(res[1] || []);
       var seenTx = {};
@@ -424,7 +447,10 @@ ul.refs li:last-child{border-bottom:0}
       renderActivity();
     }).catch(function (e) {
       console.error(e);
-      $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
+      var isRate = String(e && e.message || "").indexOf("rate-limit") >= 0;
+      $("loading").innerHTML = isRate
+        ? '<div style="padding:16px;background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.3);border-radius:10px;color:var(--amber)">⏳ The on-chain indexer is rate-limiting — too many queries from your network. <b>Wait ~1 minute</b> and refresh. (Data is cached locally and will reload automatically.)</div>'
+        : '<div style="padding:16px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.3);border-radius:10px;color:var(--red)">⚠️ The chain indexer is temporarily unreachable. Try again in a minute — your data is safe on-chain.</div>';
     });
   }
 
