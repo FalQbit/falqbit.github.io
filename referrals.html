@@ -540,54 +540,60 @@ ul.refs li:last-child{border-bottom:0}
     REWARD_F = R.reward_referred || R.reward || 250000;
   }
 
+  // Read from pre-computed snapshot (updated every 5 min by GitHub Actions).
+  // Zero calls to indexer from the browser — no rate-limit possible.
   function load() {
     initConstants();
-    var startT = Date.parse(R.start) / 1000, endT = Date.parse(R.end) / 1000;
-    var pRefs = pageAll(IDX + "/v2/transactions?tx-type=pay&note-prefix=" + noteB64(R.note_prefix) + "&address=" + NET.app_address + "&address-role=receiver&limit=1000", 5000);
-    // one query, all axfer out of rewards — we filter by note below (covers both prefixes)
-    var pPaid = pageAll(IDX + "/v2/accounts/" + NET.rewards + "/transactions?tx-type=axfer&limit=1000", 5000);
-    Promise.all([pRefs, pPaid]).then(function (res) {
-      var seen = {};
-      (res[0] || []).forEach(function (t) {
-        var p = t["payment-transaction"];
-        if (!p || p.receiver !== NET.app_address) return;
-        var note = decodeNote(t.note || "");
-        if (note.indexOf(R.note_prefix) !== 0) return;
-        var ref = note.slice(R.note_prefix.length).trim();
-        var referred = t.sender, tt = t["round-time"];
-        if (!/^[A-Z2-7]{58}$/.test(ref)) return;
-        if (ref === referred) return;
-        if (EXCLUDED[ref] || EXCLUDED[referred]) return;
-        if (tt < startT || tt > endT) return;
-        if (seen[referred]) return; // first invite wins
-        seen[referred] = 1;
-        REFS.push({ referred: referred, referrer: ref, t: tt });
+    var cacheBuster = Math.floor(Date.now() / 60000);
+    fetch("./referrals-snapshot.json?v=" + cacheBuster, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("snapshot " + r.status);
+        return r.json();
+      })
+      .then(function (snap) {
+        // Populate REFS from snapshot
+        REFS = snap.refs.map(function (r) {
+          return { referred: r.referred, referrer: r.referrer, t: r.t };
+        });
+        // Populate STATES
+        Object.keys(snap.states || {}).forEach(function (addr) {
+          STATES[addr] = snap.states[addr];
+        });
+        // Populate PAID
+        Object.keys(snap.paid_referrer || {}).forEach(function (addr) {
+          PAID_REFERRER[addr] = snap.paid_referrer[addr];
+        });
+        Object.keys(snap.paid_referred || {}).forEach(function (addr) {
+          PAID_REFERRED[addr] = snap.paid_referred[addr];
+        });
+        var allHoldersRaw = snap.all_holders || [];
+
+        renderStats();
+        renderActivity();
+        renderBoard();
+        renderNetwork();  // populates NET_GRAPH.nodes
+
+        // Now filter: exclude holders already rendered as network nodes
+        NET_HOLDERS = allHoldersRaw.filter(function (h) {
+          return !NET_GRAPH.nodes[h.address];
+        });
+        NET_HOLDERS.sort(function (a, b) { return b.amount - a.amount; });
+        // Update holder count stat too
+        if ($("net-holders")) $("net-holders").textContent = fmt(allHoldersRaw.length);
+
+        setTimeout(function () { if (typeof paintHolders === "function") paintHolders(); }, 300);
+
+        // Show last-updated indicator
+        var updated = new Date(snap.updated_at);
+        var ago = Math.floor((Date.now() - updated.getTime()) / 60000);
+        var agoText = ago < 1 ? "just now" : ago === 1 ? "1 minute ago" : ago + " minutes ago";
+        var stampEl = document.getElementById("snapshot-stamp");
+        if (stampEl) stampEl.textContent = "Last updated " + agoText + " · refreshes every 5 min";
+      })
+      .catch(function (e) {
+        console.error(e);
+        $("loading").innerHTML = '<div style="padding:16px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.3);border-radius:10px;color:var(--red)">⚠️ Snapshot unavailable. The scheduled refresh runs every 5 min — try again shortly. Your data is safe on-chain.</div>';
       });
-      (res[1] || []).forEach(function (t) {
-        var a = t["asset-transfer-transaction"];
-        if (!a || a["asset-id"] !== NET.asset_id || t.sender !== NET.rewards) return;
-        var note = decodeNote(t.note || "");
-        if (note.indexOf(NOTE_R) === 0) {
-          var referred = note.slice(NOTE_R.length).trim();
-          PAID_REFERRER[referred] = { amount: a.amount / MICRO, t: t["round-time"], to: a.receiver };
-        } else if (note.indexOf(NOTE_F) === 0) {
-          var referredF = note.slice(NOTE_F.length).trim();
-          PAID_REFERRED[referredF] = { amount: a.amount / MICRO, t: t["round-time"], to: a.receiver };
-        }
-      });
-      renderStats(); // first pass (invited, paid, spots — may show qualifying=0 until states load)
-      return loadStates();
-    }).then(function () {
-      renderStats(); // second pass — now qualifying is accurate
-      renderActivity();
-      renderBoard();
-      renderNetwork();
-      // Defer heavy augmentation calls so the page is interactive first
-      setTimeout(function () { loadAirdropMatches(); }, 1500);
-      setTimeout(function () { loadAllHolders(); }, 2500);
-    }).catch(function () {
-      $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
-    });
   }
 
   /* ---- Universe mode: fetch every FALQBIT holder on-chain and render as background stars ---- */
