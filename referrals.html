@@ -184,6 +184,141 @@ ul.refs li:last-child{border-bottom:0}
     .sb-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:pulse 1.5s ease-in-out infinite}
   </style>
 
+  <!-- THE NETWORK · live force-directed referral graph -->
+  <section class="network-wrap" aria-label="Referral network">
+    <div class="net-head">
+      <div>
+        <p class="net-eyebrow"><span class="net-dot"></span> The Network · Live from the chain</p>
+        <h2 class="net-title">Every wallet. Every connection. <em>Live.</em></h2>
+      </div>
+      <div class="net-stats">
+        <div class="ns"><span class="k">Wallets</span><b id="net-wallets">—</b></div>
+        <div class="ns"><span class="k">Referrals</span><b id="net-refs">—</b></div>
+        <div class="ns"><span class="k">Max depth</span><b id="net-depth">—</b></div>
+        <div class="ns"><span class="k">Rewards flowing</span><b id="net-rewards">—</b></div>
+      </div>
+    </div>
+    <div class="net-canvas-wrap">
+      <svg id="network-svg" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="ng-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3FE0D0" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ng-cyan" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3FE0D0" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#3FE0D0" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ng-violet" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#9C90FF" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#9C90FF" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#9C90FF" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ng-amber" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#F5B942" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#F5B942" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#F5B942" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ng-red" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF7A7A" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#FF7A7A" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#FF7A7A" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ng-edge" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9C90FF" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#3FE0D0" stop-opacity=".9"/>
+          </linearGradient>
+          <filter id="ng-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="ng-glow-strong" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Starfield background -->
+        <g id="net-stars"></g>
+        <!-- Edges (behind nodes) -->
+        <g id="net-edges"></g>
+        <!-- Flowing particles -->
+        <g id="net-particles"></g>
+        <!-- Nodes (on top) -->
+        <g id="net-nodes"></g>
+        <!-- Tooltip layer -->
+        <g id="net-tooltip" style="display:none;pointer-events:none"></g>
+      </svg>
+      <div class="net-overlay-empty" id="net-empty" hidden>
+        <div class="noe-inner">
+          <span class="noe-ico">🕸️</span>
+          <p class="noe-title">The network is waiting.</p>
+          <p class="noe-sub">Be the first to share your link — your wallet becomes the center of the first chain.</p>
+        </div>
+      </div>
+    </div>
+    <div class="net-legend">
+      <span class="lgd"><span class="dot dot-cyan"></span> Paid</span>
+      <span class="lgd"><span class="dot dot-violet"></span> Qualified · waiting payout</span>
+      <span class="lgd"><span class="dot dot-amber"></span> Holding · in 3-day clock</span>
+      <span class="lgd"><span class="dot dot-red"></span> Below 1M · clock stopped</span>
+      <span class="lgd"><span class="dot dot-core"></span> Referrer only · no activity yet</span>
+      <span class="lgd-note">Size scales with referrals made · hover any node for details</span>
+    </div>
+  </section>
+  <style>
+    .network-wrap{margin-top:30px;background:linear-gradient(180deg,#0E1528,#0A0F1E);border:1px solid var(--line);border-radius:18px;padding:22px 20px;position:relative;overflow:hidden}
+    .network-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 80% -20%,rgba(63,224,208,.08),transparent 60%),radial-gradient(600px 400px at -10% 120%,rgba(156,144,255,.08),transparent 60%);pointer-events:none}
+    .net-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:16px;position:relative;z-index:2}
+    .net-eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px}
+    .net-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 20px rgba(63,224,208,.5);animation:pulse 1.5s ease-in-out infinite}
+    .net-title{font:800 26px/1.1 var(--display);letter-spacing:-.02em;margin:0}
+    .net-title em{font-style:normal;background:linear-gradient(100deg,#3FE0D0,#9C90FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .net-stats{display:flex;gap:16px;flex-wrap:wrap}
+    .ns{min-width:88px;text-align:right}
+    .ns .k{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+    .ns b{font:800 22px/1 var(--display);background:linear-gradient(100deg,#3FE0D0,#9C90FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .net-canvas-wrap{position:relative;background:radial-gradient(900px 500px at 50% 50%,rgba(63,224,208,.03),transparent 70%);border-radius:14px;overflow:hidden;min-height:480px}
+    #network-svg{width:100%;height:auto;display:block;cursor:grab}
+    #network-svg:active{cursor:grabbing}
+    .net-overlay-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,15,30,.4);backdrop-filter:blur(2px)}
+    .noe-inner{text-align:center;max-width:340px;padding:24px}
+    .noe-ico{font-size:48px;display:block;margin-bottom:12px}
+    .noe-title{font:700 18px/1.2 var(--display);margin:0 0 6px;color:var(--fg)}
+    .noe-sub{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+    .net-legend{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);position:relative;z-index:2}
+    .lgd{display:inline-flex;align-items:center;gap:7px;font:500 11.5px/1 var(--mono);color:var(--muted)}
+    .lgd .dot{width:9px;height:9px;border-radius:50%;flex:none}
+    .dot-cyan{background:#3FE0D0;box-shadow:0 0 6px #3FE0D0}
+    .dot-violet{background:#9C90FF;box-shadow:0 0 6px #9C90FF}
+    .dot-amber{background:#F5B942;box-shadow:0 0 6px #F5B942}
+    .dot-red{background:#FF7A7A;box-shadow:0 0 6px #FF7A7A}
+    .dot-core{background:var(--line);border:1px solid var(--muted)}
+    .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
+    /* SVG classes */
+    .nn-group{cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+    .nn-group:hover{transform:scale(1.15)}
+    .nn-ring{fill:none;stroke-width:1.5;opacity:.6}
+    .nn-core{transition:r .2s}
+    .nn-pulse{opacity:.3;animation:nn-pulse 2.5s ease-in-out infinite}
+    @keyframes nn-pulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.5;transform:scale(1.15)}}
+    .ne-line{fill:none;stroke:url(#ng-edge);stroke-width:1.2;opacity:.55;stroke-linecap:round}
+    .ne-line.ne-paid{opacity:.9;stroke-width:2;filter:url(#ng-glow)}
+    .np-particle{fill:#3FE0D0;filter:url(#ng-glow)}
+    .nt-bg{fill:rgba(18,26,48,.96);stroke:rgba(63,224,208,.5);stroke-width:1;filter:url(#ng-glow)}
+    .nt-title{fill:#E8ECF6;font:600 11px var(--mono);letter-spacing:.06em}
+    .nt-row{fill:#A9B4D0;font:500 10.5px var(--mono);letter-spacing:.04em}
+    .nt-val{fill:#3FE0D0;font:600 10.5px var(--mono)}
+    .star{fill:rgba(156,144,255,.12)}
+    .star-bright{fill:rgba(63,224,208,.25)}
+    @media (max-width:640px){
+      .net-title{font-size:20px}
+      .ns b{font-size:18px}
+      .lgd-note{margin-left:0;flex-basis:100%}
+      .net-stats{gap:12px}
+    }
+  </style>
+
   <div class="steps">
     <article class="step">
       <span class="n">HOW IT WORKS</span>
@@ -397,9 +532,330 @@ ul.refs li:last-child{border-bottom:0}
       renderStats(); // second pass — now qualifying is accurate
       renderActivity();
       renderBoard();
+      renderNetwork();
     }).catch(function () {
       $("loading").innerHTML = "Could not read the chain right now. Try again in a minute.";
     });
+  }
+
+  /* ---- THE NETWORK · force-directed referral graph ---- */
+  var NET_GRAPH = { nodes: {}, edges: [], anim: null, lastTick: 0, settled: 0 };
+  var NET_W = 900, NET_H = 540, NET_CX = 450, NET_CY = 270;
+
+  function statusColor(k) {
+    return k === "paid" ? "cyan"
+         : k === "half" ? "violet"
+         : k === "qual" ? "amber"
+         : k === "low"  ? "red"
+         : k === "wait" ? "violet"
+         : "core";
+  }
+
+  function buildNetwork() {
+    var g = NET_GRAPH;
+    // Preserve existing node positions when rebuilding (new refs come in live)
+    var prev = g.nodes;
+    g.nodes = {};
+    g.edges = [];
+
+    function node(addr) {
+      if (g.nodes[addr]) return g.nodes[addr];
+      var p = prev[addr];
+      g.nodes[addr] = {
+        addr: addr,
+        x: p ? p.x : NET_CX + (Math.random() - 0.5) * 300,
+        y: p ? p.y : NET_CY + (Math.random() - 0.5) * 220,
+        vx: p ? p.vx : 0, vy: p ? p.vy : 0,
+        refs: 0,            // how many referrals this wallet made
+        paid: 0,            // how many of those are paid
+        inHold: 0,          // how many of those are in hold
+        isReferred: false,  // whether this wallet was itself invited
+        status: "root",     // visual status for this node
+        isNew: !p           // fade-in for new nodes
+      };
+      return g.nodes[addr];
+    }
+
+    REFS.forEach(function (r) {
+      var a = node(r.referrer), b = node(r.referred);
+      a.refs++;
+      b.isReferred = true;
+      if (PAID_REFERRER[r.referred]) a.paid++;
+      var s = statusOf(r);
+      if (s.k === "qual") a.inHold++;
+      // referred wallet status
+      if (PAID_REFERRED[r.referred]) b.status = "paid";
+      else if (s.k === "qual") b.status = "qual";
+      else if (s.k === "low") b.status = "low";
+      else if (s.k === "wait" && s.pct === 100) b.status = "wait";
+      else b.status = "wait";
+      g.edges.push({ from: r.referrer, to: r.referred, key: r.referrer + ">" + r.referred });
+    });
+
+    // referrer-only wallets get status by their own paid count
+    Object.keys(g.nodes).forEach(function (k) {
+      var n = g.nodes[k];
+      if (!n.isReferred) {
+        n.status = n.paid > 0 ? "paid" : (n.inHold > 0 ? "qual" : "root");
+      }
+    });
+
+    // update top stats
+    var walletCount = Object.keys(g.nodes).length;
+    var refCount = g.edges.length;
+    // compute max depth via BFS from each root
+    var roots = Object.keys(g.nodes).filter(function (k) { return !g.nodes[k].isReferred; });
+    var maxDepth = 0;
+    var childrenMap = {};
+    g.edges.forEach(function (e) {
+      (childrenMap[e.from] = childrenMap[e.from] || []).push(e.to);
+    });
+    roots.forEach(function (root) {
+      var q = [{ a: root, d: 1 }];
+      while (q.length) {
+        var cur = q.shift();
+        if (cur.d > maxDepth) maxDepth = cur.d;
+        (childrenMap[cur.a] || []).forEach(function (c) { q.push({ a: c, d: cur.d + 1 }); });
+      }
+    });
+    // estimate rewards flowing (paid + reserved in-flight)
+    var paidAmt = (Object.keys(PAID_REFERRER).length * REWARD_R) + (Object.keys(PAID_REFERRED).length * REWARD_F);
+    var reserved = 0;
+    REFS.forEach(function (r) {
+      if (PAID_REFERRER[r.referred] && PAID_REFERRED[r.referred]) return;
+      var s = statusOf(r);
+      if (s.k === "qual" || (s.k === "wait" && s.pct === 100)) {
+        if (!PAID_REFERRER[r.referred]) reserved += REWARD_R;
+        if (!PAID_REFERRED[r.referred]) reserved += REWARD_F;
+      }
+    });
+    function fmtK(n) { if (n >= 1e6) return (n/1e6).toFixed(2) + "M"; if (n >= 1e3) return (n/1e3).toFixed(0) + "K"; return fmt(n); }
+    $("net-wallets").textContent = fmt(walletCount);
+    $("net-refs").textContent = fmt(refCount);
+    $("net-depth").textContent = fmt(maxDepth);
+    $("net-rewards").textContent = fmtK(paidAmt + reserved);
+
+    $("net-empty").hidden = walletCount > 0;
+  }
+
+  function renderNetwork() {
+    buildNetwork();
+    paintStars();
+    // Start/restart simulation; it self-stops when settled
+    NET_GRAPH.settled = 0;
+    if (!NET_GRAPH.anim) startNetAnim();
+    paintNetwork();
+  }
+
+  function paintStars() {
+    var g = $("net-stars"); if (!g) return;
+    if (g.childNodes.length > 0) return; // once
+    var s = "";
+    for (var i = 0; i < 80; i++) {
+      var x = Math.random() * NET_W, y = Math.random() * NET_H;
+      var r = Math.random() < 0.15 ? (1 + Math.random() * 1.4) : (0.4 + Math.random() * 0.7);
+      var cls = Math.random() < 0.15 ? "star-bright" : "star";
+      s += '<circle class="' + cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2) + '"/>';
+    }
+    g.innerHTML = s;
+  }
+
+  function simulateStep() {
+    var g = NET_GRAPH;
+    var nodes = Object.keys(g.nodes).map(function (k) { return g.nodes[k]; });
+    if (!nodes.length) return false;
+    // physics params
+    var kRepel = 2600;
+    var kAttract = 0.025;
+    var targetLen = 110;
+    var kCenter = 0.012;
+    var damping = 0.84;
+
+    // repulsion
+    for (var i = 0; i < nodes.length; i++) {
+      for (var j = i + 1; j < nodes.length; j++) {
+        var a = nodes[i], b = nodes[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < 1) { d2 = 1; dx = 1; dy = 0; }
+        var d = Math.sqrt(d2);
+        var f = kRepel / d2;
+        var fx = f * dx / d, fy = f * dy / d;
+        a.vx -= fx; a.vy -= fy;
+        b.vx += fx; b.vy += fy;
+      }
+    }
+    // attraction along edges
+    g.edges.forEach(function (e) {
+      var a = g.nodes[e.from], b = g.nodes[e.to];
+      if (!a || !b) return;
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var f = kAttract * (d - targetLen);
+      var fx = f * dx / d, fy = f * dy / d;
+      a.vx += fx; a.vy += fy;
+      b.vx -= fx; b.vy -= fy;
+    });
+    // center gravity
+    nodes.forEach(function (n) {
+      n.vx += (NET_CX - n.x) * kCenter;
+      n.vy += (NET_CY - n.y) * kCenter;
+    });
+    // integrate
+    var totalKE = 0;
+    nodes.forEach(function (n) {
+      n.vx *= damping; n.vy *= damping;
+      n.x += n.vx; n.y += n.vy;
+      // bounds
+      var pad = 40;
+      if (n.x < pad) { n.x = pad; n.vx = -n.vx * 0.3; }
+      if (n.x > NET_W - pad) { n.x = NET_W - pad; n.vx = -n.vx * 0.3; }
+      if (n.y < pad) { n.y = pad; n.vy = -n.vy * 0.3; }
+      if (n.y > NET_H - pad) { n.y = NET_H - pad; n.vy = -n.vy * 0.3; }
+      totalKE += n.vx * n.vx + n.vy * n.vy;
+    });
+    return totalKE > 0.05 * nodes.length;
+  }
+
+  function paintNetwork() {
+    var g = NET_GRAPH;
+    var edgesG = $("net-edges"), nodesG = $("net-nodes");
+    if (!edgesG || !nodesG) return;
+
+    // edges
+    var eh = "";
+    g.edges.forEach(function (e) {
+      var a = g.nodes[e.from], b = g.nodes[e.to];
+      if (!a || !b) return;
+      var paid = PAID_REFERRER[e.to] || PAID_REFERRED[e.to];
+      eh += '<line class="ne-line' + (paid ? ' ne-paid' : '') + '" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '"/>';
+    });
+    edgesG.innerHTML = eh;
+
+    // nodes
+    var nh = "";
+    Object.keys(g.nodes).forEach(function (k) {
+      var n = g.nodes[k];
+      var size = 10 + Math.min(14, n.refs * 2.2); // scale with refs made
+      var sColor = statusColor(n.status);
+      var isReferrer = n.refs > 0;
+      // outer glow (for active)
+      if (n.status !== "root" || n.refs > 0) {
+        nh += '<circle class="nn-pulse" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 10) + '" fill="url(#ng-' + sColor + ')"/>';
+      }
+      nh += '<g class="nn-group" data-addr="' + n.addr + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">';
+      // halo / ring
+      if (isReferrer) {
+        nh += '<circle class="nn-ring" r="' + (size + 5) + '" stroke="#3FE0D0" stroke-dasharray="3,3" opacity=".45"/>';
+      }
+      // core
+      var coreFill = sColor === "core" ? "rgba(36,48,79,.9)" : "url(#ng-" + sColor + ")";
+      var coreStroke = sColor === "core" ? "rgba(169,180,208,.55)" : "rgba(232,236,246,.9)";
+      nh += '<circle class="nn-core" r="' + size + '" fill="' + coreFill + '" stroke="' + coreStroke + '" stroke-width="1.5" filter="url(#ng-glow)"/>';
+      // ref count badge for referrers
+      if (isReferrer) {
+        nh += '<text y="4" text-anchor="middle" fill="#0A0F1E" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="11">' + n.refs + '</text>';
+      }
+      nh += '</g>';
+    });
+    nodesG.innerHTML = nh;
+
+    // particles — one per edge
+    paintParticles();
+    attachNodeHover();
+  }
+
+  var NET_PARTICLES_T = 0;
+  function paintParticles() {
+    var p = $("net-particles"); if (!p) return;
+    var g = NET_GRAPH;
+    // Use a time offset so particles flow smoothly
+    var now = (Date.now() % 4000) / 4000;
+    var ph = "";
+    g.edges.forEach(function (e, i) {
+      var a = g.nodes[e.from], b = g.nodes[e.to];
+      if (!a || !b) return;
+      var t = ((now + (i * 0.13)) % 1); // staggered along the line
+      var x = a.x + (b.x - a.x) * t;
+      var y = a.y + (b.y - a.y) * t;
+      ph += '<circle class="np-particle" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2"/>';
+    });
+    p.innerHTML = ph;
+  }
+
+  function attachNodeHover() {
+    var nodes = document.querySelectorAll('.nn-group');
+    nodes.forEach(function (el) {
+      el.onmouseenter = function () { showNodeTip(el.getAttribute('data-addr')); };
+      el.onmouseleave = function () { hideNodeTip(); };
+      el.onclick = function () {
+        var addr = el.getAttribute('data-addr');
+        if (addr) window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
+      };
+    });
+  }
+
+  function showNodeTip(addr) {
+    var n = NET_GRAPH.nodes[addr]; if (!n) return;
+    var tip = $("net-tooltip"); if (!tip) return;
+    // details for this node
+    var refersCount = n.refs;
+    var refsPaid = n.paid;
+    var refsInHold = n.inHold;
+    var invitedBy = null;
+    REFS.forEach(function (r) { if (r.referred === addr) invitedBy = r.referrer; });
+    var statusLabel = n.status === "paid" ? "PAID ✓"
+                    : n.status === "qual" ? "HOLDING"
+                    : n.status === "wait" ? "QUALIFIED · AUTO-PAYOUT"
+                    : n.status === "low"  ? "BELOW 1M — CLOCK STOPPED"
+                    : n.status === "half" ? "PARTIALLY PAID"
+                    : "REFERRER · NO REWARDS YET";
+    var tx = n.x + 20, ty = n.y - 70;
+    if (tx + 220 > NET_W) tx = n.x - 240;
+    if (ty < 10) ty = n.y + 20;
+    var rows = [];
+    rows.push({ k: "Status", v: statusLabel });
+    if (refersCount > 0) rows.push({ k: "Referrals made", v: refersCount + " / 10" });
+    if (refsInHold > 0) rows.push({ k: "In hold", v: refsInHold });
+    if (refsPaid > 0) rows.push({ k: "Paid out", v: refsPaid });
+    if (invitedBy) rows.push({ k: "Invited by", v: short(invitedBy) });
+    var h = 36 + rows.length * 16;
+    var w = 220;
+    var html = '<rect class="nt-bg" x="' + tx + '" y="' + ty + '" width="' + w + '" height="' + h + '" rx="10"/>';
+    html += '<text class="nt-title" x="' + (tx + 12) + '" y="' + (ty + 18) + '">' + short(addr) + '</text>';
+    rows.forEach(function (r, i) {
+      html += '<text class="nt-row" x="' + (tx + 12) + '" y="' + (ty + 36 + i * 16) + '">' + r.k + '</text>';
+      html += '<text class="nt-val" x="' + (tx + w - 12) + '" y="' + (ty + 36 + i * 16) + '" text-anchor="end">' + r.v + '</text>';
+    });
+    tip.innerHTML = html;
+    tip.style.display = "";
+  }
+  function hideNodeTip() { var tip = $("net-tooltip"); if (tip) tip.style.display = "none"; }
+
+  function startNetAnim() {
+    var SIM_FRAMES_PER_RENDER = 2;
+    function loop() {
+      NET_GRAPH.anim = requestAnimationFrame(loop);
+      var alive = false;
+      for (var i = 0; i < SIM_FRAMES_PER_RENDER; i++) alive = simulateStep() || alive;
+      paintNetwork();
+      if (!alive) NET_GRAPH.settled++;
+      if (NET_GRAPH.settled > 30) {
+        // settled — render once more with particles only
+        cancelAnimationFrame(NET_GRAPH.anim);
+        NET_GRAPH.anim = null;
+        startParticleOnlyAnim();
+      }
+    }
+    loop();
+  }
+
+  function startParticleOnlyAnim() {
+    function loop() {
+      NET_GRAPH.anim = requestAnimationFrame(loop);
+      paintParticles();
+    }
+    loop();
   }
 
   /* replay FALQBIT transfers to find, for each referred account, the moment its balance
