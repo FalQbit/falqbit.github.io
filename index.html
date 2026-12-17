@@ -2501,60 +2501,78 @@ document.documentElement.classList.add("js");
       }).join("") || "<li><span></span><span class=\"muted\">No providers yet.</span></li>";
     }).catch(function () { $("lp-sum").textContent = "Could not read the pool right now."; });
   }
-  function loadHolders() {
-    allBalances().then(withFounders).then(function (x) {
-      var list = x.list, FOUNDER = x.founder;
-      var fsum = list.filter(function (b) { return FOUNDER[b.address]; }).reduce(function (s, b) { return s + b.amount / 1e6; }, 0);
-      var fn = list.filter(function (b) { return FOUNDER[b.address] && b.amount > 0; }).length;
-      window.FOUNDER_SET = FOUNDER; // drawTop needs it to skip the "next reward" line on founder wallets
-      var comm = list.filter(function (b) { return !PROJECT[b.address] && !FOUNDER[b.address] && !b.deleted && b.amount > 0; });
-      // the public ranking shows every holder; pool and rewards wallets appear mixed in, labelled
-      var allHolders = list.filter(function (b) { return !b.deleted && b.amount > 0; });
-      var rows = RANGES.map(function (r) { return { label: r[2], n: 0, sum: 0, lo: r[0], hi: r[1] }; });
-      // circulating = total supply minus undistributed rewards wallet
-      var rewardsBal = 0;
-      list.forEach(function (b) { if (b.address === "V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q") rewardsBal = b.amount / 1e6; });
-      var total = SUPPLY - rewardsBal;
-      // distribution counts every wallet (pool, rewards, project, team and founder wallets included)
-      allHolders.forEach(function (b) { var v = b.amount / 1e6; rows.forEach(function (r) { if (v >= r.lo && v < r.hi) { r.n++; r.sum += v; } }); });
-      var max = Math.max.apply(null, rows.map(function (r) { return r.sum; }).concat([1]));
-      var html = rows.map(function (r) {
-        var pct = r.sum / SUPPLY * 100;
-        return "<tr><td>" + r.label + "</td><td>" + fmt(r.n, 0) + "</td><td>" + fmt(r.sum, 0) + "</td><td>" + (pct > 0 && pct < 0.01 ? "<0.01" : fmt(pct, 2)) + "%<span class=\"barc\" style=\"width:" + Math.max(2, Math.round(60 * r.sum / max)) + "px\"></span></td></tr>";
-      }).join("");
-      var proj = list.filter(function (b) { return PROJECT[b.address]; });
-      var psum = proj.reduce(function (s, b) { return s + b.amount / 1e6; }, 0);
-      // project and founder wallets are already inside the ranges above, so no extra row needed
-      $("h-rows").innerHTML = html;
-      var hc = $("h-count-comm"); if (hc) hc.textContent = fmt(allHolders.length, 0);
-      $("h-earn").textContent = fmt(allHolders.filter(function (b) { return b.amount >= 1e12; }).length, 0);
-      var pc = total / SUPPLY * 100;
-      $("d-circ-pct").textContent = fmt(pc, 2) + "%";
-      $("d-circ-amt").textContent = fmt(total, 0);
-      var ringArc = document.getElementById("ring-arc");
-      if (ringArc) { var C = 2 * Math.PI * 50; ringArc.style.strokeDashoffset = (C * (1 - Math.min(100, pc) / 100)).toFixed(2); ringArc.style.transition = "stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"; }
-      drawDonut(proj, psum);
-      drawDist(rows);
-      // signature of the current distribution (counts + sums) — if it differs from the last one, trades happened, flash the dot
-      var sig = rows.map(function (r) { return r.n + ":" + Math.round(r.sum); }).join("|");
-      var dot = $("d-dist-updated");
-      if (dot) {
-        var upd = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (window._lastDistSig && window._lastDistSig !== sig) { dot.classList.remove("fresh"); void dot.offsetWidth; dot.classList.add("fresh"); }
-        dot.textContent = "Updated " + upd;
-        window._lastDistSig = sig;
-      }
-      TOP.comm = allHolders; TOP.scale = undefined; drawTop(); loadAlgo();
-      countUp("st-circ", total, function (v) { return v >= 1e9 ? fmt(v / 1e9, 2) + "B" : fmt(v / 1e6, 0) + "M"; });
-      var bar = $("st-circ-bar"); if (bar) bar.style.width = Math.min(100, total / SUPPLY * 100).toFixed(1) + "%";
-      $("st-circ-s").textContent = fmt(total / SUPPLY * 100, 1) + "% of supply, in circulation";
-      countUp("st-holders", allHolders.length, function (v) { return fmt(Math.round(v), 0); });
-    }).catch(function () {
-      // only reset the UI on the very first failed load; after that keep whatever was already drawn
+  // Shared body: process a holder list (from snapshot OR live indexer) and render all the UI bits.
+  function _processHoldersData(x) {
+    var list = x.list, FOUNDER = x.founder;
+    var fsum = list.filter(function (b) { return FOUNDER[b.address]; }).reduce(function (s, b) { return s + b.amount / 1e6; }, 0);
+    var fn = list.filter(function (b) { return FOUNDER[b.address] && b.amount > 0; }).length;
+    window.FOUNDER_SET = FOUNDER;
+    var comm = list.filter(function (b) { return !PROJECT[b.address] && !FOUNDER[b.address] && !b.deleted && b.amount > 0; });
+    var allHolders = list.filter(function (b) { return !b.deleted && b.amount > 0; });
+    var rows = RANGES.map(function (r) { return { label: r[2], n: 0, sum: 0, lo: r[0], hi: r[1] }; });
+    var rewardsBal = 0;
+    list.forEach(function (b) { if (b.address === "V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q") rewardsBal = b.amount / 1e6; });
+    var total = SUPPLY - rewardsBal;
+    allHolders.forEach(function (b) { var v = b.amount / 1e6; rows.forEach(function (r) { if (v >= r.lo && v < r.hi) { r.n++; r.sum += v; } }); });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.sum; }).concat([1]));
+    var html = rows.map(function (r) {
+      var pct = r.sum / SUPPLY * 100;
+      return "<tr><td>" + r.label + "</td><td>" + fmt(r.n, 0) + "</td><td>" + fmt(r.sum, 0) + "</td><td>" + (pct > 0 && pct < 0.01 ? "<0.01" : fmt(pct, 2)) + "%<span class=\"barc\" style=\"width:" + Math.max(2, Math.round(60 * r.sum / max)) + "px\"></span></td></tr>";
+    }).join("");
+    var proj = list.filter(function (b) { return PROJECT[b.address]; });
+    var psum = proj.reduce(function (s, b) { return s + b.amount / 1e6; }, 0);
+    $("h-rows").innerHTML = html;
+    var hc = $("h-count-comm"); if (hc) hc.textContent = fmt(allHolders.length, 0);
+    $("h-earn").textContent = fmt(allHolders.filter(function (b) { return b.amount >= 1e12; }).length, 0);
+    var pc = total / SUPPLY * 100;
+    $("d-circ-pct").textContent = fmt(pc, 2) + "%";
+    $("d-circ-amt").textContent = fmt(total, 0);
+    var ringArc = document.getElementById("ring-arc");
+    if (ringArc) { var C = 2 * Math.PI * 50; ringArc.style.strokeDashoffset = (C * (1 - Math.min(100, pc) / 100)).toFixed(2); ringArc.style.transition = "stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"; }
+    drawDonut(proj, psum);
+    drawDist(rows);
+    var sig = rows.map(function (r) { return r.n + ":" + Math.round(r.sum); }).join("|");
+    var dot = $("d-dist-updated");
+    if (dot) {
+      var upd = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (window._lastDistSig && window._lastDistSig !== sig) { dot.classList.remove("fresh"); void dot.offsetWidth; dot.classList.add("fresh"); }
+      dot.textContent = "Updated " + upd;
+      window._lastDistSig = sig;
+    }
+    TOP.comm = allHolders; TOP.scale = undefined; drawTop(); loadAlgo();
+    countUp("st-circ", total, function (v) { return v >= 1e9 ? fmt(v / 1e9, 2) + "B" : fmt(v / 1e6, 0) + "M"; });
+    var bar = $("st-circ-bar"); if (bar) bar.style.width = Math.min(100, total / SUPPLY * 100).toFixed(1) + "%";
+    $("st-circ-s").textContent = fmt(total / SUPPLY * 100, 1) + "% of supply, in circulation";
+    countUp("st-holders", allHolders.length, function (v) { return fmt(Math.round(v), 0); });
+  }
+
+  function _holdersFromLiveIndexer() {
+    return allBalances().then(withFounders).then(_processHoldersData).catch(function () {
       ["st-circ", "st-holders"].forEach(failStat);
       var dp = $("d-dist-plot"); if (dp && dp.querySelector("p.muted")) dp.innerHTML = "<p class=\"muted\">Could not read the chain right now.</p>";
       var hr = $("h-rows"); if (hr && hr.querySelector("td.muted")) hr.innerHTML = "<tr><td colspan=\"4\" class=\"muted\">Could not read the chain right now. Try again in a minute.</td></tr>";
     });
+  }
+
+  // Primary path: read from referrals-snapshot.json (updated every 5 min by GitHub Actions).
+  // Zero indexer calls for this heavy data → no rate-limit possible.
+  // Falls back to the live indexer if the snapshot isn't available.
+  function loadHolders() {
+    var cb = Math.floor(Date.now() / 60000);
+    fetch("./referrals-snapshot.json?v=" + cb, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("snap " + r.status); return r.json(); })
+      .then(function (snap) {
+        if (!snap.all_holders || !snap.all_holders.length) throw new Error("snapshot empty");
+        var list = snap.all_holders.map(function (h) {
+          return { address: h.address, amount: h.amount, deleted: false };
+        });
+        return withFounders(list);
+      })
+      .then(_processHoldersData)
+      .catch(function (e) {
+        console.log("[holders] snapshot unavailable, falling back to live:", e && e.message);
+        return _holdersFromLiveIndexer();
+      });
   }
   // ---- activity: all FALQBIT actions since launch, viewable as daily / weekly / monthly ----
   var POOL_ADDR = "CEQH5WNK3VFUVGZ6WET7GO2JLZVYY7BDPCN74LGWEUWC5WCMPYU7M7VCIA";
