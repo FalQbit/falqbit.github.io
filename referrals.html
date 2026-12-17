@@ -569,6 +569,10 @@ ul.refs li:last-child{border-bottom:0}
         var allHoldersRaw = snap.all_holders || [];
         var agg = snap.aggregate || {};
 
+        // Full ranking (all 119 holders sorted by balance desc) — used for the rank shown in tooltips
+        // so it matches the Top Holders list on index.html exactly.
+        window.ALL_HOLDERS_SORTED = allHoldersRaw.slice().sort(function (a, b) { return b.amount - a.amount; });
+
         renderStats();
         renderActivity();
         renderBoard();
@@ -710,10 +714,11 @@ ul.refs li:last-child{border-bottom:0}
                 : fq >= 1e6 ? (fq/1e6).toFixed(2) + "M FALQBIT"
                 : fq >= 1e3 ? (fq/1e3).toFixed(1) + "K FALQBIT"
                 : Math.round(fq).toLocaleString() + " FALQBIT";
-    // Find this holder's rank among all (we sorted NET_HOLDERS desc)
+    // Find this holder's rank among ALL holders (matches the Top Holders list on index.html)
     var rank = 0;
-    for (var i = 0; i < NET_HOLDERS.length; i++) { if (NET_HOLDERS[i].address === addr) { rank = i + 1; break; } }
-    var totalCommunityHolders = parseInt($("net-holders").textContent.replace(/,/g, '')) || NET_HOLDERS.length;
+    var allSorted = window.ALL_HOLDERS_SORTED || NET_HOLDERS;
+    for (var i = 0; i < allSorted.length; i++) { if (allSorted[i].address === addr) { rank = i + 1; break; } }
+    var totalCommunityHolders = parseInt($("net-holders").textContent.replace(/,/g, '')) || allSorted.length;
     var rows = [];
     rows.push({ k: "Type", v: "HOLDER · NOT IN NETWORK" });
     rows.push({ k: "Balance", v: fqLabel });
