@@ -2704,6 +2704,12 @@ document.documentElement.classList.add("js");
             d.unlocks = sd.unlocks;
             d.transfers = sd.transfers;
             d.vol = sd.vol;
+            // Rehydrate unlockedAccs dict with fake keys so updateStats's
+            // Object.keys(current.unlockedAccs).length returns the right count.
+            // Keys are unique per-day so they survive aggregation into weeks/months.
+            d.unlockedAccs = {};
+            var n = sd.unlocked_count || sd.unlocks || 0;
+            for (var i = 0; i < n; i++) d.unlockedAccs[sd.key + "#" + i] = 1;
           }
         });
         ACT_DAYS = days;
