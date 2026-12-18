@@ -286,8 +286,6 @@ ul.refs li:last-child{border-bottom:0}
         <g id="net-edges"></g>
         <!-- Flowing particles -->
         <g id="net-particles"></g>
-        <!-- Sonar pulse rings (above edges, below nodes) -->
-        <g id="net-sonar" style="pointer-events:none"></g>
         <!-- Nodes (on top) -->
         <g id="net-nodes"></g>
         <!-- Tooltip layer -->
@@ -372,15 +370,6 @@ ul.refs li:last-child{border-bottom:0}
     .nn-pulse{opacity:.3;animation:nn-pulse 2.5s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
     @keyframes nn-pulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.5;transform:scale(1.15)}}
     /* MODERN UPGRADES ----------------------------------------------- */
-    /* Sonar ping rings — radiate outward from top referrers */
-    .nn-sonar{fill:none;stroke-width:1.5;opacity:0;transform-origin:center;transform-box:fill-box;animation:sonar-ping 3.2s ease-out infinite}
-    .nn-sonar.s2{animation-delay:1.1s}
-    .nn-sonar.s3{animation-delay:2.2s}
-    @keyframes sonar-ping{
-      0%{transform:scale(.6);opacity:.65}
-      70%{opacity:.15}
-      100%{transform:scale(3.4);opacity:0}
-    }
     /* Breathing core glow — subtle alive feel on active nodes */
     .nn-core{transition:r .2s;animation:core-breath 4.5s ease-in-out infinite}
     @keyframes core-breath{0%,100%{filter:url(#ng-glow) brightness(1)}50%{filter:url(#ng-bloom) brightness(1.15)}}
@@ -1172,21 +1161,11 @@ ul.refs li:last-child{border-bottom:0}
 
     // nodes
     var nh = "";
-    var sonarHtml = "";
     Object.keys(g.nodes).forEach(function (k) {
       var n = g.nodes[k];
       var size = 10 + Math.min(14, n.refs * 2.2); // scale with refs made
       var sColor = statusColor(n.status);
       var isReferrer = n.refs > 0;
-      // MODERN: sonar ping rings on top referrers (3+ invites) — staggered waves
-      if (n.refs >= 3) {
-        var ringColor = sColor === "core" ? "#3FE0D0" : (sColor === "amber" ? "#F5B942" : sColor === "cyan" ? "#3FE0D0" : sColor === "violet" ? "#9C90FF" : "#3FE0D0");
-        sonarHtml += '<circle class="nn-sonar" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 6) + '" stroke="' + ringColor + '"/>';
-        sonarHtml += '<circle class="nn-sonar s2" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 6) + '" stroke="' + ringColor + '"/>';
-        if (n.refs >= 5) {
-          sonarHtml += '<circle class="nn-sonar s3" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 6) + '" stroke="' + ringColor + '"/>';
-        }
-      }
       // outer glow (for active)
       if (n.status !== "root" || n.refs > 0) {
         nh += '<circle class="nn-pulse" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 10) + '" fill="url(#ng-' + sColor + ')"/>';
@@ -1208,7 +1187,6 @@ ul.refs li:last-child{border-bottom:0}
       nh += '</g></g>';
     });
     nodesG.innerHTML = nh;
-    var sonarG = $("net-sonar"); if (sonarG) sonarG.innerHTML = sonarHtml;
 
     // particles — one per edge
     paintParticles();
