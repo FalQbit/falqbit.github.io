@@ -341,8 +341,27 @@ ul.refs li:last-child{border-bottom:0}
     .dot-red{background:#FF7A7A;box-shadow:0 0 6px #FF7A7A}
     .dot-core{background:var(--line);border:1px solid var(--muted)}
     .dot-holder{background:rgba(169,180,208,.5);box-shadow:0 0 4px rgba(169,180,208,.4)}
-    .nh-dot{cursor:pointer;transition:opacity .15s ease}
-    .nh-dot:hover{opacity:1 !important}
+    .nh-dot{cursor:pointer;transition:opacity .15s ease,transform .25s ease;transform-origin:center;transform-box:fill-box}
+    .nh-dot:hover{opacity:1 !important;transform:scale(2.2)}
+    /* MODERN: twinkle like real stars — staggered so whole field feels alive */
+    .nh-twinkle{animation:nh-twinkle 5.5s ease-in-out infinite}
+    @keyframes nh-twinkle{
+      0%,100%{opacity:.55;transform:scale(1)}
+      35%{opacity:.85;transform:scale(1.12)}
+      70%{opacity:.4;transform:scale(.92)}
+    }
+    /* MODERN: medium whales — violet-tinted, slow breath */
+    .nh-whale{animation:nh-whale-breath 7s ease-in-out infinite}
+    @keyframes nh-whale-breath{
+      0%,100%{opacity:.75;transform:scale(1)}
+      50%{opacity:1;transform:scale(1.35)}
+    }
+    /* MODERN: big whales — cyan-tinted, glow + strong breath */
+    .nh-whale-big{animation:nh-whalebig-breath 5s ease-in-out infinite}
+    @keyframes nh-whalebig-breath{
+      0%,100%{opacity:.85;transform:scale(1)}
+      50%{opacity:1;transform:scale(1.55)}
+    }
     .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
     /* SVG classes */
     .nn-group{cursor:pointer}
@@ -716,9 +735,9 @@ ul.refs li:last-child{border-bottom:0}
     // Size scale based on balance — log-normalized against max
     var maxBal = NET_HOLDERS[0].amount || 1;
     var html = "";
-    NET_HOLDERS.forEach(function (h) {
+    NET_HOLDERS.forEach(function (h, idx) {
       var addr = h.address;
-      var h1 = _netHash(addr), h3 = _netHash(addr + "_r");
+      var h1 = _netHash(addr), h3 = _netHash(addr + "_r"), h4 = _netHash(addr + "_t");
       var angle = ((h1 % 36000) / 100) * Math.PI / 180;
       // Bias outward so holders orbit around the central referral cluster
       var radiusNorm = Math.pow((h3 % 1000) / 1000, 0.5);
@@ -732,8 +751,20 @@ ul.refs li:last-child{border-bottom:0}
       var frac = Math.log(h.amount + 1) / Math.log(maxBal + 1);
       var size = 1.0 + frac * 2.2;
       var opacity = 0.18 + frac * 0.32; // 0.18 to 0.50 — much more subtle
+      // MODERN: whales (top 15%) get a subtle cyan/violet tint and glow
+      var isWhale = frac > 0.55;
+      var isBigWhale = frac > 0.75;
+      var tintColor = isBigWhale
+        ? "rgba(63,224,208," + opacity.toFixed(2) + ")"   // cyan tint — big whales
+        : isWhale
+          ? "rgba(156,144,255," + opacity.toFixed(2) + ")" // violet tint — medium whales
+          : "rgba(169,180,208," + opacity.toFixed(2) + ")"; // neutral — rest
+      var filterAttr = isBigWhale ? ' filter="url(#ng-glow)"' : '';
+      // MODERN: twinkle delay staggered by hash so stars don't pulse in sync
+      var twinkleDelay = ((h4 % 1000) / 100).toFixed(1) + "s";
+      var cls = "nh-dot nh-twinkle" + (isBigWhale ? " nh-whale-big" : isWhale ? " nh-whale" : "");
       // Invisible stroke expands the pointer hit-area without changing the visible size — kills hover flicker
-      html += '<circle class="nh-dot" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="rgba(169,180,208,' + opacity.toFixed(2) + ')" stroke="rgba(0,0,0,0)" stroke-width="8"/>';
+      html += '<circle class="' + cls + '" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="' + tintColor + '" stroke="rgba(0,0,0,0)" stroke-width="8" style="animation-delay:' + twinkleDelay + '"' + filterAttr + '/>';
     });
     g.innerHTML = html;
     attachHolderHover();
