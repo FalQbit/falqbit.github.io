@@ -441,7 +441,11 @@ ul.refs li:last-child{border-bottom:0}
     var st = STATES[b.addr];
     if (!st) return { k: "wait", label: "checking…", pct: 0 };
     if (st.bal === null) return { k: "wait", label: "checking…", pct: 0 };
-    if (st.below) return { k: "low", label: "below 1M — clock stopped", pct: 0 };
+    if (st.below) {
+      // show the current balance so it's clear the wallet sold or reduced
+      var curLabel = st.bal === 0 ? "sold all" : "now holds " + fmtAmt(st.bal / MICRO) + " FALQBIT";
+      return { k: "low", label: "below 1M — " + curLabel + " · clock stopped", pct: 0 };
+    }
     var now = Math.floor(Date.now() / 1000);
     var held = now - b.t, need = A.hold_days * 86400;
     if (held >= need) return { k: "wait", label: "qualified · auto-payout shortly", pct: 100 };

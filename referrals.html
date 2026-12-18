@@ -399,8 +399,8 @@ ul.refs li:last-child{border-bottom:0}
     <p class="sub">Top referrers — live from the chain.</p>
     <div class="tblwrap">
       <table class="board" id="board">
-        <tr><th>#</th><th>Referrer</th><th>Qualified</th><th>Paid out</th><th>Status</th></tr>
-        <tr id="board-empty"><td colspan="5" class="muted">No referrals yet — be the first.</td></tr>
+        <tr><th>#</th><th>Referrer</th><th>Invited</th><th>Qualifying</th><th>Paid out</th><th>Status</th></tr>
+        <tr id="board-empty"><td colspan="6" class="muted">No referrals yet — be the first.</td></tr>
       </table>
     </div>
   </div>
@@ -1362,8 +1362,14 @@ ul.refs li:last-child{border-bottom:0}
     var st = STATES[r.referred];
     if (!st) return { k: "wait", label: "checking…", pct: 0 };
     if (st.bal === null) return { k: "wait", label: "checking…", pct: 0 };
-    if (st.below) return { k: "low", label: "below 1M — clock stopped", pct: 0 };
-    if (st.qualStart === null) return { k: "low", label: "below 1M — clock stopped", pct: 0 };
+    if (st.below) {
+      var curLabel = st.bal === 0 ? "sold all" : "now holds " + fmt(st.bal) + " FALQBIT";
+      return { k: "low", label: "below 1M — " + curLabel + " · clock stopped", pct: 0 };
+    }
+    if (st.qualStart === null) {
+      var curLabel2 = st.bal === 0 ? "sold all" : "now holds " + fmt(st.bal) + " FALQBIT";
+      return { k: "low", label: "below 1M — " + curLabel2 + " · clock stopped", pct: 0 };
+    }
     var now = Math.floor(Date.now() / 1000);
     var held = now - st.qualStart, need = R.hold_days * 86400;
     if (held >= need) return { k: "wait", label: "qualified — auto-payout shortly", pct: 100 };
@@ -1407,17 +1413,18 @@ ul.refs li:last-child{border-bottom:0}
   }
 
   function renderBoard() {
-    // leaderboard aggregates REFERRER wins — count paid referrals, qualified (hold complete), and in-hold ones
+    // leaderboard aggregates REFERRER wins — count total invited, paid, qualified (hold complete), and in-hold ones
     var agg = {};
     REFS.forEach(function (r) {
-      if (!agg[r.referrer]) agg[r.referrer] = { q: 0, paid: 0, inHold: 0 };
+      if (!agg[r.referrer]) agg[r.referrer] = { invited: 0, q: 0, paid: 0, inHold: 0 };
+      agg[r.referrer].invited++;
       if (PAID_REFERRER[r.referred]) { agg[r.referrer].paid++; agg[r.referrer].q++; return; }
       var s = statusOf(r);
       if (s.k === "wait" && s.pct === 100) agg[r.referrer].q++;
       else if (s.k === "qual") agg[r.referrer].inHold++;
     });
-    var rows = Object.keys(agg).map(function (a) { return { a: a, q: agg[a].q, paid: agg[a].paid, inHold: agg[a].inHold }; })
-      .sort(function (x, y) { return y.paid - x.paid || y.q - x.q || y.inHold - x.inHold; }).slice(0, 20);
+    var rows = Object.keys(agg).map(function (a) { return { a: a, invited: agg[a].invited, q: agg[a].q, paid: agg[a].paid, inHold: agg[a].inHold }; })
+      .sort(function (x, y) { return y.paid - x.paid || y.invited - x.invited || y.inHold - x.inHold; }).slice(0, 20);
     var tbl = $("board");
     // Clear any existing dynamic rows (prevents duplication on re-renders) — keep <thead> and the empty-state row
     var dynamic = tbl.querySelectorAll("tr:not(#board-empty):not(:has(th))");
@@ -1431,7 +1438,7 @@ ul.refs li:last-child{border-bottom:0}
       if (!empty) {
         var er = document.createElement("tr");
         er.id = "board-empty";
-        er.innerHTML = '<td colspan="5" class="muted">No referrals yet — be the first.</td>';
+        er.innerHTML = '<td colspan="6" class="muted">No referrals yet — be the first.</td>';
         tbl.appendChild(er);
       }
       return;
@@ -1445,7 +1452,7 @@ ul.refs li:last-child{border-bottom:0}
       else if (r.paid > 0) status = '<span class="badge paid">paid</span>';
       else if (r.inHold > 0) status = '<span class="badge qual">' + r.inHold + ' in hold</span>';
       else status = '<span class="badge low">no activity</span>';
-      tr.innerHTML = '<td class="pos">' + (i + 1) + "</td><td>" + short(r.a) + "</td><td>" + r.q + '</td><td class="amt">' + fmt(Math.min(r.paid, R.max_per_referrer) * REWARD_R) + "</td><td>" + status + "</td>";
+      tr.innerHTML = '<td class="pos">' + (i + 1) + "</td><td>" + short(r.a) + "</td><td>" + r.invited + "</td><td>" + r.inHold + '</td><td class="amt">' + fmt(Math.min(r.paid, R.max_per_referrer) * REWARD_R) + "</td><td>" + status + "</td>";
       tbl.appendChild(tr);
     });
   }
