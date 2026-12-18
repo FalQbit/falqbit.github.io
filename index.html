@@ -2523,7 +2523,8 @@ document.documentElement.classList.add("js");
     var psum = proj.reduce(function (s, b) { return s + b.amount / 1e6; }, 0);
     $("h-rows").innerHTML = html;
     var hc = $("h-count-comm"); if (hc) hc.textContent = fmt(allHolders.length, 0);
-    $("h-earn").textContent = fmt(allHolders.filter(function (b) { return b.amount >= 1e12; }).length, 0);
+    // Earning rewards = 1M+ holders, EXCLUDING project wallets (rewards, pool, reserve, founders, project) which don't receive rewards
+    $("h-earn").textContent = fmt(allHolders.filter(function (b) { return b.amount >= 1e12 && !PROJECT[b.address] && !FOUNDER[b.address]; }).length, 0);
     var pc = total / SUPPLY * 100;
     $("d-circ-pct").textContent = fmt(pc, 2) + "%";
     $("d-circ-amt").textContent = fmt(total, 0);
