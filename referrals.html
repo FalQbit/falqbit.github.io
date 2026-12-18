@@ -1329,15 +1329,15 @@ ul.refs li:last-child{border-bottom:0}
   }
 
   function renderStats() {
-    // a spot is used the moment EITHER side has been paid for it
+    // total invited = unique referrals recorded on-chain (via ?ref= in unlocks)
+    var invited = REFS.length;
+    // a spot is used the moment a referral is recorded on-chain (friend unlocked via ?ref link)
+    var left = Math.max(0, R.spots - invited);
     var spotsUsed = {};
     Object.keys(PAID_REFERRER).forEach(function (k) { spotsUsed[k] = 1; });
     Object.keys(PAID_REFERRED).forEach(function (k) { spotsUsed[k] = 1; });
     var paidN = Object.keys(spotsUsed).length;
-    var left = Math.max(0, R.spots - paidN);
     var paidAmt = Object.keys(PAID_REFERRER).length * REWARD_R + Object.keys(PAID_REFERRED).length * REWARD_F;
-    // total invited = unique referrals recorded on-chain (via ?ref= in unlocks)
-    var invited = REFS.length;
     // qualifying now = referrals whose friend is above 1M but hasn't yet completed the hold period
     var qualifying = 0;
     REFS.forEach(function (r) {
