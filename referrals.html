@@ -1418,9 +1418,25 @@ ul.refs li:last-child{border-bottom:0}
     });
     var rows = Object.keys(agg).map(function (a) { return { a: a, q: agg[a].q, paid: agg[a].paid, inHold: agg[a].inHold }; })
       .sort(function (x, y) { return y.paid - x.paid || y.q - x.q || y.inHold - x.inHold; }).slice(0, 20);
-    if (!rows.length) return;
     var tbl = $("board");
-    $("board-empty").remove();
+    // Clear any existing dynamic rows (prevents duplication on re-renders) — keep <thead> and the empty-state row
+    var dynamic = tbl.querySelectorAll("tr:not(#board-empty):not(:has(th))");
+    dynamic.forEach(function (tr) {
+      // only remove rows that don't contain <th> (header row)
+      if (!tr.querySelector("th")) tr.remove();
+    });
+    var empty = $("board-empty");
+    if (!rows.length) {
+      // Show the empty state (re-create if removed)
+      if (!empty) {
+        var er = document.createElement("tr");
+        er.id = "board-empty";
+        er.innerHTML = '<td colspan="5" class="muted">No referrals yet — be the first.</td>';
+        tbl.appendChild(er);
+      }
+      return;
+    }
+    if (empty) empty.remove();
     rows.forEach(function (r, i) {
       var tr = document.createElement("tr");
       var status;
