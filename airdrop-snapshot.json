@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T14:29:31.208Z",
+  "updated_at": "2026-12-18T15:14:33.052Z",
   "config": {
     "budget": 750000000,
     "cap_per_wallet": 2000000,
@@ -8,6 +8,51 @@
     "start": "2026-12-17T01:00:00Z"
   },
   "buys": [
+    {
+      "addr": "BIJ3YGABHXCGOOUR36BHZ6PP22A4GRSTDAPI6XAJNFWPWYCS5QCWHVDP2M",
+      "amount": 2046391635948,
+      "t": 1797606707,
+      "txid": "J4IYT3LVRT27F7MAVKU35RZL6C3OO5IYWSAS33PAS3ORJZTWNXYQ",
+      "match_amount": 2000000000000,
+      "balance": 2046391635948,
+      "below": false,
+      "first_received_at": 1797606707,
+      "hold_ends_at": 1797865907,
+      "paid": false,
+      "paid_amount": 0,
+      "paid_at": null,
+      "unverified": false
+    },
+    {
+      "addr": "AVKI7BIX3TI6SLU2Z35QFEKQ46NUVEAP56NLKMNJTJEZDT4OOXHLM5MRPI",
+      "amount": 1223654518772,
+      "t": 1797605718,
+      "txid": "SPHSFZLNWRNYHLXT7VM26JHWJ6V6LDNJVBICEHSLHCNRQUNUWHBA",
+      "match_amount": 1223654518772,
+      "balance": 1223654518772,
+      "below": false,
+      "first_received_at": 1797605718,
+      "hold_ends_at": 1797864918,
+      "paid": false,
+      "paid_amount": 0,
+      "paid_at": null,
+      "unverified": false
+    },
+    {
+      "addr": "JK7MVGAZYXZNVZG6TYGSBYTA7PR7TCCU4IS4EQO2AQRRNOUKXC24U6UHGY",
+      "amount": 3199698914414,
+      "t": 1797605428,
+      "txid": "4HBJVFZ7LFWP5WP45TQZRTWGNHHSUP7SNQVMN73GJW32W2UTM7EA",
+      "match_amount": 2000000000000,
+      "balance": 3199698914414,
+      "below": false,
+      "first_received_at": 1797605428,
+      "hold_ends_at": 1797864628,
+      "paid": false,
+      "paid_amount": 0,
+      "paid_at": null,
+      "unverified": false
+    },
     {
       "addr": "F7NKPPN2Q4D6GVHVUFPXVTAYI5C3LNPGFPERJB24TVSSJRMD6V7AAZLEO4",
       "amount": 2029118012113,
@@ -310,11 +355,11 @@
     }
   ],
   "aggregate": {
-    "first_time_buyers_count": 20,
-    "qualifying_now_count": 20,
+    "first_time_buyers_count": 23,
+    "qualifying_now_count": 23,
     "match_paid_count": 0,
     "match_paid_total_micro": 0,
-    "budget_allocated_micro": 32780534034451,
+    "budget_allocated_micro": 38004188553223,
     "budget_total_micro": 750000000000000
   }
 }
