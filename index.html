@@ -2636,10 +2636,10 @@ document.documentElement.classList.add("js");
       $("act-trades").textContent = fmt(CUM_TOTALS.b + CUM_TOTALS.s, 0);
       $("act-trades-s").textContent = fmt(CUM_TOTALS.b, 0) + " buys · " + fmt(CUM_TOTALS.s, 0) + " sells on Tinyman";
       $("act-vol").textContent = formatVol(CUM_TOTALS.vol);
-      $("act-unl").textContent = fmt(CUM_TOTALS.unl, 0);
+      $("act-unl").textContent = fmt(CUM_TOTALS.unlEvents || CUM_TOTALS.unl, 0);
       $("act-tx-s").textContent = "all FALQBIT actions since 2 Nov 2026";
       $("act-vol-s").textContent = "total FALQBIT moved since launch";
-      $("act-unl-s").textContent = "unique accounts unlocked by the gate";
+      $("act-unl-s").textContent = "unlock transactions since launch";
       return;
     }
     if (!buckets || !buckets.length) return;
@@ -2664,7 +2664,8 @@ document.documentElement.classList.add("js");
     else periodLabel = current.label;
     var tot = current.buys + current.sells + current.unlocks + current.transfers;
     var b = current.buys, s = current.sells;
-    var unlCount = Object.keys(current.unlockedAccs || {}).length;
+    // Use event count (sums correctly across days/weeks/months — matches the bar chart tooltip exactly)
+    var unlCount = current.unlocks || 0;
     $("act-mode").textContent = SELECTED_KEY ? ("Selected · " + periodLabel) : ("This period · " + periodLabel);
     $("act-tx").textContent = fmt(tot, 0);
     $("act-trades").textContent = fmt(b + s, 0);
@@ -2673,7 +2674,7 @@ document.documentElement.classList.add("js");
     $("act-unl").textContent = fmt(unlCount, 0);
     $("act-tx-s").textContent = "FALQBIT actions";
     $("act-vol-s").textContent = "FALQBIT moved in period";
-    $("act-unl-s").textContent = "unique accounts unlocked";
+    $("act-unl-s").textContent = "unlock transactions";
   }
   function loadActivity() {
     var now = new Date();
@@ -2713,12 +2714,15 @@ document.documentElement.classList.add("js");
           }
         });
         ACT_DAYS = days;
+        // Sum unlock events across all days so Nov + Dec = All time exactly (consistency with bar chart tooltip)
+        var totalUnlockEvents = snap.daily.reduce(function (s, d) { return s + (d.unlocks || 0); }, 0);
         CUM_TOTALS = {
           tot: snap.cumulative.total_tx,
           b: snap.cumulative.buys,
           s: snap.cumulative.sells,
           vol: snap.cumulative.vol,
-          unl: snap.cumulative.unique_unlocked
+          unl: snap.cumulative.unique_unlocked,
+          unlEvents: totalUnlockEvents
         };
         drawActivity(aggregateBuckets(days, ACT_VIEW === "all" ? "monthly" : ACT_VIEW));
         if (ACT_VIEW === "all") updateStats(null);
