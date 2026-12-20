@@ -116,6 +116,7 @@ details.lowlist summary, .skipped summary { cursor: pointer; font: 600 12px/1.4 
     <button type="button" id="t-welcome" aria-pressed="true">Welcome drop</button>
     <button type="button" id="t-hold" aria-pressed="false">Hold-to-earn</button>
     <button type="button" id="t-ref" aria-pressed="false">Referrals</button>
+    <button type="button" id="t-air" aria-pressed="false">First Buy Match</button>
   </div>
 
   <section class="panel" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
@@ -193,6 +194,15 @@ const REF_SPOTS = REFCFG.spots || 500;
 const REF_MAX_PER = REFCFG.max_per_referrer || 10;
 const REF_START = REFCFG.start ? Date.parse(REFCFG.start) / 1000 : 0;
 const REF_END = REFCFG.end ? Date.parse(REFCFG.end) / 1000 : 0;
+
+// First Buy Match airdrop: every wallet's first Tinyman buy is matched 1:1 up to a cap,
+// paid once the buyer has held at least the minimum for the full hold window.
+const AIRCFG = cfgAll.airdrop || {};
+const AIR_NOTE = AIRCFG.payout_note_prefix || "falqbit-airdrop:";
+const AIR_MIN_BUY = BigInt(AIRCFG.min_buy || 1000000) * DEC;
+const AIR_CAP = BigInt(AIRCFG.cap_per_wallet || 2000000) * DEC;
+const AIR_HOLD_SEC = (AIRCFG.hold_days || 3) * 86400;
+const AIR_BUDGET = BigInt(AIRCFG.budget || 750000000) * DEC;
 
 const net = pickNetwork() || "mainnet";
 const cfg = cfgAll[net];
@@ -677,6 +687,72 @@ async function buildRef() {
   return due;
 }
 
+// ---- First Buy Match -----------------------------------------------------
+// The buy list comes from airdrop-snapshot.json (built every few minutes by the
+// GitHub Action from Tinyman pool transfers). Balances and payouts are re-read
+// live from the indexer here, so a wallet that sold since the snapshot is dropped.
+async function airSnapshot() {
+  const r = await fetch("./airdrop-snapshot.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+  if (!r.ok) throw new Error("Could not read airdrop-snapshot.json (" + r.status + ")");
+  return r.json();
+}
+async function paidAirdrop() {
+  const prefix = encodeURIComponent(btoa(AIR_NOTE));
+  const txns = await indexerAll(`/v2/accounts/${cfg.rewards}/transactions?asset-id=${cfg.asset_id}&tx-type=axfer&note-prefix=${prefix}`, "transactions");
+  const paid = new Map();
+  for (const t of txns) {
+    if (t.sender !== cfg.rewards) continue;
+    const x = t["asset-transfer-transaction"]; if (!x) continue;
+    let n = ""; try { n = t.note ? atob(t.note) : ""; } catch {}
+    if (!n.startsWith(AIR_NOTE)) continue;
+    paid.set(n.slice(AIR_NOTE.length).trim(), BigInt(x.amount || 0));
+  }
+  for (const k of Object.keys(localPaid())) if (k.startsWith("air:")) if (!paid.has(k.slice(4))) paid.set(k.slice(4), 0n);
+  return paid;
+}
+async function buildAir() {
+  const [snap, hold, paid] = await Promise.all([airSnapshot(), holders(), paidAirdrop()]);
+  const buys = (snap.buys || []).slice().sort((a, b) => a.t - b.t);
+  const now = Math.floor(Date.now() / 1000);
+
+  let paidTotal = 0n; for (const v of paid.values()) paidTotal += v;
+  const due = [], waiting = [];
+  let readyTotal = 0n;
+
+  for (const b of buys) {
+    const addr = b.addr;
+    const bought = BigInt(b.amount || 0);
+    const match = bought > AIR_CAP ? AIR_CAP : bought;
+    if (paid.has(addr)) continue;
+    if (SKIP.has(addr)) { waiting.push({ addr, why: "skipped" }); continue; }
+    if (bought < AIR_MIN_BUY) { waiting.push({ addr, why: `bought ${fq(bought)} — under the ${fq(AIR_MIN_BUY)} minimum` }); continue; }
+    const bal = hold.get(addr)?.amount ?? 0n;
+    if (bal < AIR_MIN_BUY) { waiting.push({ addr, why: bal === 0n ? "sold everything" : `now holds ${fq(bal)} — under the minimum` }); continue; }
+    const held = now - (b.t || 0);
+    if (held < AIR_HOLD_SEC) {
+      const leftH = Math.ceil((AIR_HOLD_SEC - held) / 3600);
+      waiting.push({ addr, why: `hold running · ~${leftH}h to go` }); continue;
+    }
+    if (paidTotal + readyTotal + match > AIR_BUDGET) { waiting.push({ addr, why: "budget for this round is used up" }); continue; }
+    readyTotal += match;
+    due.push({ to: addr, amount: match, note: AIR_NOTE + addr, bought, boughtAt: b.t });
+  }
+
+  const left = AIR_BUDGET - paidTotal - readyTotal;
+  $("p-summary").innerHTML = statGrid([
+    ["First-time buyers", buys.length.toString()],
+    ["Already matched", paid.size.toString() + ` <small>· ${fq(paidTotal)}</small>`],
+    ["Ready to pay", due.length.toString(), due.length > 0],
+    ["This batch", fq(readyTotal), readyTotal > 0n],
+    ["Budget left", fq(left < 0n ? 0n : left) + ` <small>/ ${fq(AIR_BUDGET)}</small>`],
+    ["Waiting", waiting.length.toString()],
+  ]);
+  if (waiting.length) {
+    $("p-summary").innerHTML += `<details class="lowlist"><summary>⏳ Waiting on rules (${waiting.length})</summary><div class="chips">${waiting.map((w) => `<a class="chip" href="${c.n.lora}/account/${w.addr}" target="_blank" rel="noopener">${short(w.addr)} <span>${w.why}</span></a>`).join("")}</div></details>`;
+  }
+  return due;
+}
+
 async function buildHold() {
   const R = holdRules(month);
   const today = new Date().getUTCDate();
@@ -723,6 +799,18 @@ function render() {
       li.innerHTML = `<span class="who"><a href="${c.n.lora}/account/${r.to}" target="_blank" rel="noopener">${short(r.to)}</a>${forLine}</span><span class="right"><span class="amt">${fq(r.amount)}</span><button type="button" class="skip">Skip</button></span>`;
       li.querySelector(".skip").addEventListener("click", () => {
         queue = queue.filter((q) => !(q.to === r.to && q.note === r.note)); render();
+      });
+      ul.append(li);
+      continue;
+    }
+    // First Buy Match: what they bought, when, and the 1:1 match going out
+    if (mode === "air") {
+      const when = r.boughtAt ? new Date(r.boughtAt * 1000).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+      const capped = r.bought > AIR_CAP ? `<span class="flag amber">capped at ${fq(AIR_CAP)}</span>` : "";
+      const buyLine = `<span class="fund">first buy ${fq(r.bought)} FALQBIT${when ? " · " + when : ""}${capped}</span>`;
+      li.innerHTML = `<span class="who"><a href="${c.n.lora}/account/${r.to}" target="_blank" rel="noopener">${short(r.to)}</a>${buyLine}</span><span class="right"><span class="amt">${fq(r.amount)}</span><button type="button" class="skip">Skip</button></span>`;
+      li.querySelector(".skip").addEventListener("click", () => {
+        queue = queue.filter((q) => q.to !== r.to); render();
       });
       ul.append(li);
       continue;
@@ -798,6 +886,7 @@ async function scan() {
     $("b-scan").disabled = true; say("Reading the chain…");
     queue = mode === "welcome" ? await buildWelcome()
          : mode === "hold"    ? await buildHold()
+         : mode === "air"     ? await buildAir()
          :                      await buildRef();
     say(""); render();
   } catch (e) { say(e.message || String(e), "err"); }
@@ -809,6 +898,7 @@ function setMode(m) {
   $("t-welcome").setAttribute("aria-pressed", String(m === "welcome"));
   $("t-hold").setAttribute("aria-pressed", String(m === "hold"));
   $("t-ref").setAttribute("aria-pressed", String(m === "ref"));
+  $("t-air").setAttribute("aria-pressed", String(m === "air"));
   $("b-reset").hidden = true;
   $("p-summary").textContent = 'Press "Check the chain" to build the list.';
   if (m === "welcome") {
@@ -820,6 +910,9 @@ function setMode(m) {
     $("p-rules").innerHTML = R.lowest
       ? `<li>${Number(R.rate) / 100}% of each wallet's lowest balance since the 1st, for wallets with at least ${fq(MIN_HOLD)} FALQBIT.</li><li>Max ${fq(R.perWallet)} FALQBIT per wallet. Monthly pool ${fq(R.pool)} FALQBIT shared by everyone; above it, all payouts shrink in the same proportion.</li><li>Paid on the ${PAY_DAY}th. The list is fixed the first time you check that day.</li><li>Project accounts, the pool and skipped wallets are left out. Transfers carry the note "${NOTE_HOLD}".</li>`
       : `<li>Launch month: ${Number(R.rate) / 100}% of each balance on the ${PAY_DAY}th, for wallets with at least ${fq(MIN_HOLD)} FALQBIT.</li><li>Max ${fq(R.perWallet)} FALQBIT per wallet. Monthly pool ${fq(R.pool)} FALQBIT shared by everyone; above it, all payouts shrink in the same proportion.</li><li>Pay on the ${PAY_DAY}th. The list is fixed the first time you check and kept for every batch.</li><li>Project accounts, the pool and skipped wallets are left out. Transfers carry the note "${NOTE_HOLD}".</li>`;
+  } else if (m === "air") {
+    $("p-title").textContent = "First Buy Match";
+    $("p-rules").innerHTML = `<li>Every wallet's <b>first</b> FALQBIT buy on the Tinyman pool is matched <b>1:1</b>, up to <b>${fq(AIR_CAP)}</b> FALQBIT per wallet. Bigger buys still count — only the first ${fq(AIR_CAP)} are matched.</li><li>The buy must be at least <b>${fq(AIR_MIN_BUY)}</b> FALQBIT, and the wallet must still hold <b>${fq(AIR_MIN_BUY)}+</b> after <b>${AIRCFG.hold_days || 3} days</b>. Anyone who sold below the minimum drops off the list.</li><li>Total budget <b>${fq(AIR_BUDGET)}</b> FALQBIT, first come first served. One payment per wallet, ever.</li><li>The buy list comes from <code>airdrop-snapshot.json</code>; balances and past payouts are re-read live from the chain here. Each payment carries the note <code>${AIR_NOTE}&lt;buyer&gt;</code>, so double-paying is impossible and the whole airdrop is publicly auditable.</li>`;
   } else {
     $("p-title").textContent = "Referrals";
     $("p-rules").innerHTML = `<li>Each valid referral pays <b>${fq(REF_REWARD_R)}</b> FALQBIT to the referrer and <b>${fq(REF_REWARD_F)}</b> to the friend — same side, same day.</li><li>The friend must be new to FALQBIT, unlocked via <code>?ref=</code>, holding <b>${fq(REF_MIN_REFERRED)}+</b> for <b>${REFCFG.hold_days} days</b> continuously. The referrer must hold <b>${fq(REF_MIN_REFERRER)}+</b> for the same ${REFCFG.hold_days} days.</li><li>First <b>${REF_SPOTS}</b> referrals total · max <b>${REF_MAX_PER}</b> paid per referrer · ends ${new Date(REF_END * 1000).toLocaleDateString()}. Program wallets excluded; no self-referrals; no retroactive invites.</li><li>Each payment carries a unique note (<code>${REF_NOTE_R}&lt;referred&gt;</code> or <code>${REF_NOTE_F}&lt;referred&gt;</code>) so double-paying is impossible and the whole program is publicly auditable.</li>`;
@@ -849,6 +942,9 @@ async function payBatch() {
     } else if (mode === "hold") {
       const fresh = await paidWith(NOTE_HOLD);
       for (const k of Object.keys(localPaid())) if (k.startsWith(NOTE_HOLD + ":")) fresh.add(k.slice(NOTE_HOLD.length + 1));
+      drop = (r) => fresh.has(r.to);
+    } else if (mode === "air") {
+      const fresh = await paidAirdrop();
       drop = (r) => fresh.has(r.to);
     } else { // ref
       const [paidR, paidF] = await Promise.all([paidWith(REF_NOTE_R), paidWith(REF_NOTE_F)]);
@@ -890,10 +986,13 @@ async function payBatch() {
       const m = localPaid();
       for (const r of batch) m["ref:" + r.note] = Date.now();
       try { localStorage.setItem(LOCAL_PAID, JSON.stringify(m)); } catch {}
+    } else if (mode === "air") {
+      // one match per wallet, ever — track by receiver until the indexer catches up
+      markPaid(batch.map((r) => r.to), "air");
     } else {
       markPaid(batch.map((r) => r.to), mode === "welcome" ? "welcome" : NOTE_HOLD);
     }
-    log(`Paid ${batch.length} ${mode === "ref" ? "referral side" + (batch.length > 1 ? "s" : "") : "account" + (batch.length > 1 ? "s" : "")} · <a href="${c.n.lora}/transaction/${id}" target="_blank" rel="noopener">view on Lora</a>`);
+    log(`Paid ${batch.length} ${mode === "ref" ? "referral side" + (batch.length > 1 ? "s" : "") : mode === "air" ? "first-buy match" + (batch.length > 1 ? "es" : "") : "account" + (batch.length > 1 ? "s" : "")} · <a href="${c.n.lora}/transaction/${id}" target="_blank" rel="noopener">view on Lora</a>`);
     queue = queue.slice(batch.length);
     say(queue.length ? "Batch done. Sign the next one when ready." : "All paid.", "ok");
     render(); refreshWallet();
@@ -925,6 +1024,7 @@ $("b-connect").addEventListener("click", async () => {
   catch (e) { if (e?.data?.type !== "CONNECT_MODAL_CLOSED") say(e.message || String(e), "err"); }
 });
 $("b-disconnect").addEventListener("click", disconnect);
+$("t-air").addEventListener("click", () => setMode("air"));
 $("t-welcome").addEventListener("click", () => setMode("welcome"));
 $("t-hold").addEventListener("click", () => setMode("hold"));
 $("t-ref").addEventListener("click", () => setMode("ref"));

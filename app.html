@@ -512,7 +512,7 @@ button { transition: transform .1s ease; }
         <div style="display:flex;gap:8px;margin-top:4px;justify-content:center">
           <span class="pill ok" style="font-size:11px">No staking</span>
           <span class="pill ok" style="font-size:11px">No lock-up</span>
-          <span class="pill ok" style="font-size:11px">Auto-paid</span>
+          <span class="pill ok" style="font-size:11px">Paid on-chain</span>
         </div>
       </div>
 
@@ -642,7 +642,7 @@ button { transition: transform .1s ease; }
         <!-- program-wide footer -->
         <div class="ref-foot">
           <div class="ref-foot-row"><span>Spots left</span><b id="w-ref-spots">…</b></div>
-          <div class="ref-foot-row"><span>Payout mode</span><b class="tick" id="w-ref-fri">Auto · per wallet</b></div>
+          <div class="ref-foot-row"><span>Payout mode</span><b class="tick" id="w-ref-fri">Batch · per wallet</b></div>
           <a href="./referrals.html" class="ref-link">Full rules · leaderboard · audit any wallet →</a>
         </div>
       </div>
@@ -1281,7 +1281,7 @@ async function renderRefCard() {
         el.style.color = "var(--muted)";
       } else {
         if (label) label.textContent = "Payout mode";
-        el.textContent = "Auto · per wallet";
+        el.textContent = "Batch · per wallet";
         el.style.color = "var(--cyan)";
       }
     }
@@ -1363,7 +1363,7 @@ async function renderRefCard() {
         if (st.since === null) { ring = rfRing("low", 8, "!"); sub = `<div class="rsubl" style="color:var(--red)">below ${rfN(REFCFG.min_referred)} — clock stopped</div>`; }
         else {
           const held = Date.now() / 1000 - st.since, need = REFCFG.hold_days * 86400;
-          if (held >= need) { ring = rfRing("waitp", 100, "✓"); sub = `<div class="rsubl" style="color:var(--violet)">qualified — auto-payout shortly</div>`; }
+          if (held >= need) { ring = rfRing("waitp", 100, "✓"); sub = `<div class="rsubl" style="color:var(--violet)">qualified — pending next payout batch</div>`; }
           else {
             nq++;
             ring = rfRing("live", Math.round(held / need * 100), Math.floor(held / 86400) + "/" + REFCFG.hold_days);
@@ -1407,7 +1407,7 @@ async function renderRefCard() {
         } else {
           const fHeld = Date.now() / 1000 - fr.since, fNeed = REFCFG.hold_days * 86400;
           if (fHeld >= fNeed) {
-            stateHtml = `<div class="rstate vi">✓ Qualified — auto-payout: you will receive ${rfN(REWARD_F)} FALQBIT shortly</div>`;
+            stateHtml = `<div class="rstate vi">✓ Qualified — pending payout: you will receive ${rfN(REWARD_F)} FALQBIT shortly</div>`;
           } else {
             const fId = "w-ref-friend-live";
             RF_LIVE.push({ id: fId, until: (fr.since + fNeed) * 1000 });
