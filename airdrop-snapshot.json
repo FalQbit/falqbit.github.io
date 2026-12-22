@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T05:31:05.468Z",
+  "updated_at": "2026-12-22T05:36:31.270Z",
   "config": {
     "budget": 750000000,
     "cap_per_wallet": 2000000,
@@ -689,8 +689,8 @@
       "t": 1797633637,
       "txid": "UICFE46KOEDFJCDMI3GUQUDAAHGNASWN5SCSFC56XFRKKWNMSZHA",
       "match_amount": 2000000000000,
-      "balance": 4250179079332,
-      "below": false,
+      "balance": 0,
+      "below": true,
       "first_received_at": 1797633637,
       "hold_ends_at": 1797892837,
       "paid": true,
