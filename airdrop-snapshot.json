@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T01:23:12.839Z",
+  "updated_at": "2026-12-22T01:28:44.975Z",
   "config": {
     "budget": 750000000,
     "cap_per_wallet": 2000000,
@@ -284,8 +284,8 @@
       "t": 1797599475,
       "txid": "AIGBMXN5Z2SKZRZ4RSXYZBNRNQ7ESY7IVYHXOC3KRYS63XFKXLFQ",
       "match_amount": 2000000000000,
-      "balance": 4011498012490,
-      "below": false,
+      "balance": 0,
+      "below": true,
       "first_received_at": 1797599475,
       "hold_ends_at": 1797858675,
       "paid": true,
@@ -524,8 +524,8 @@
       "t": 1797627589,
       "txid": "XGVKPGQAZVOUE227QDEFI3RR7ZZFDUGCF5K4NBG365HZIQIEMN3A",
       "match_amount": 2000000000000,
-      "balance": 4018276976452,
-      "below": false,
+      "balance": 0,
+      "below": true,
       "first_received_at": 1797627589,
       "hold_ends_at": 1797886789,
       "paid": true,
@@ -1739,7 +1739,7 @@
       "t": 1797897799,
       "txid": "DY7APWBP34V6KDJUTH453B5LVFP2CSRGVUORY65HMKY675FYYDOQ",
       "match_amount": 2000000000000,
-      "balance": 5149176193519,
+      "balance": 12393874993278,
       "below": false,
       "first_received_at": 1797897799,
       "hold_ends_at": 1798156999,
@@ -1897,14 +1897,29 @@
       "paid_amount": 0,
       "paid_at": null,
       "unverified": false
+    },
+    {
+      "addr": "ONP5LXAEUVMDHRBWSM5HQQ4ZCNUUGRV637GZJNY255G536NZOYGOYYBGG4",
+      "amount": 2010562645660,
+      "t": 1797902494,
+      "txid": "TBDPU3G6EXK7Z6MLYDUGHCRTCOTEWEUK6JCLMYGWE63L7F6YIEOQ",
+      "match_amount": 2000000000000,
+      "balance": 2010562645660,
+      "below": false,
+      "first_received_at": 1797902494,
+      "hold_ends_at": 1798161694,
+      "paid": false,
+      "paid_amount": 0,
+      "paid_at": null,
+      "unverified": false
     }
   ],
   "aggregate": {
-    "first_time_buyers_count": 126,
-    "qualifying_now_count": 82,
+    "first_time_buyers_count": 127,
+    "qualifying_now_count": 83,
     "match_paid_count": 41,
     "match_paid_total_micro": 65531312515388,
-    "budget_allocated_micro": 192940627079513,
+    "budget_allocated_micro": 194940627079513,
     "budget_total_micro": 750000000000000
   }
 }
