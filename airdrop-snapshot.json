@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T15:26:56.382Z",
+  "updated_at": "2026-12-27T15:33:53.809Z",
   "config": {
     "budget": 750000000,
     "cap_per_wallet": 2000000,
@@ -2197,14 +2197,29 @@
       "paid_amount": 0,
       "paid_at": null,
       "unverified": false
+    },
+    {
+      "addr": "TPEWRXIFRJCWDZASDXOZG65EDKISTE25S7CX4TH5O6DJG7LP6DOZZM2K5U",
+      "amount": 16370381334132,
+      "t": 1798385265,
+      "txid": "TPKXOK7TOQKCCA36ZY6BDPX2MTJZORYQJVHEPZO4N4AWUAQJZT3Q",
+      "match_amount": 2000000000000,
+      "balance": 16370381334132,
+      "below": false,
+      "first_received_at": 1798385265,
+      "hold_ends_at": 1798644465,
+      "paid": false,
+      "paid_amount": 0,
+      "paid_at": null,
+      "unverified": false
     }
   ],
   "aggregate": {
-    "first_time_buyers_count": 146,
-    "qualifying_now_count": 37,
+    "first_time_buyers_count": 147,
+    "qualifying_now_count": 38,
     "match_paid_count": 59,
     "match_paid_total_micro": 94774019239091,
-    "budget_allocated_micro": 227944392477664,
+    "budget_allocated_micro": 229944392477664,
     "budget_total_micro": 750000000000000
   }
 }
