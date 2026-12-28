@@ -262,6 +262,14 @@ async function fetchAllHolders() {
   // All holders (for network visualization background)
   const allHolders = await fetchAllHolders();
 
+  // Hold rewards: when each 1M+ community wallet last reached 1M (unix time), used for the 90/180-day tiers.
+  for (const h of allHolders) {
+    if (h.type !== 'community' || h.amount < 1e6 * MICRO) continue;
+    let st = STATES[h.address];
+    if (!st) { st = await accountState(h.address); await sleep(150); }
+    if (st.qualStart && !st.below) h.since = st.qualStart;
+  }
+
   // Compute max referral depth (how many levels deep)
   const referrerOf = {};
   REFS.forEach(r => referrerOf[r.referred] = r.referrer);

@@ -166,7 +166,7 @@ async function accountState(addr, boughtAt) {
     merged.push(t);
   });
 
-  let extracted = extractPoolBuys(merged).filter(x => x.t >= startT);
+  let extracted = extractPoolBuys(merged).filter(x => x.t >= startT && (!A.end || x.t <= Date.parse(A.end) / 1000));
   const earliestByAddr = {};
   extracted.forEach(x => {
     if (!earliestByAddr[x.addr] || x.t < earliestByAddr[x.addr].t) earliestByAddr[x.addr] = x;
