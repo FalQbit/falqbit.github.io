@@ -133,6 +133,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
 /* footer */
 .foot { text-align: center; margin-top: 60px; font-size: .8rem; color: var(--muted); }
 .foot a { color: var(--muted); }
+.inp-row input { min-width: 0; }
 </style>
 </head>
 <body>
@@ -168,6 +169,12 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
         <button data-v="100000000">100M</button>
         <button data-v="500000000">500M</button>
       </div>
+      <label style="margin-top:20px;display:block">Days in a row with 1M+</label>
+      <div class="presets" id="held">
+        <button data-d="0" class="active">Under 90</button>
+        <button data-d="90">90 to 179</button>
+        <button data-d="180">180 or more</button>
+      </div>
     </div>
 
     <div class="results">
@@ -179,7 +186,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
       <div class="res">
         <div class="rk">Yearly estimate</div>
         <div class="rv" id="r-yearly">60,000</div>
-        <div class="rs">12 payouts per year</div>
+        <div class="rs">12 payouts at this rate</div>
       </div>
       <div class="res">
         <div class="rk">Reward in ALGO</div>
@@ -205,11 +212,11 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
     <div class="rules-grid">
       <div class="rule-item">
         <h3>Minimum 1,000,000 FALQBIT</h3>
-        <p>Your wallet needs at least 1M FALQBIT on payout day to receive any reward.</p>
+        <p>Your wallet needs at least 1M FALQBIT from the 1st to payout day. Dropping below 1M restarts your days from zero.</p>
       </div>
       <div class="rule-item">
-        <h3>0.5% monthly (1% in Nov 2026)</h3>
-        <p>Each payout is 0.5% of your lowest balance since the 1st. The launch month (November 2026) pays 1%.</p>
+        <h3>0.5%, 0.75% or 1% a month</h3>
+        <p>You start at 0.5% of your lowest balance since the 1st. After 90 days in a row with 1M+ it is 0.75%, and after 180 days 1%. Starts in January 2027; time you already held counts.</p>
       </div>
       <div class="rule-item">
         <h3>Cap: 500,000 per wallet</h3>
@@ -277,16 +284,18 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
   // Fetch JSON with error handling
   function fetchJ(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
-  function rewardRate() {
-    var d = new Date();
-    return d.getUTCFullYear() === 2026 && d.getUTCMonth() === 10 ? 0.01 : 0.005;
-  }
-
-  function rawReward(v) { return v >= 1e6 ? Math.min(CAP, v * rewardRate()) : 0; }
+  // Hold rewards from January 2027: 0.5%, 0.75% after 90 days in a row with 1M+, 1% after 180 days.
+  function nextPay() { var d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (d.getUTCDate() > 25 ? 1 : 0), 25) / 1000; }
+  function heldDays(since) { return since ? Math.max(0, Math.floor((nextPay() - since) / 86400)) : 0; }
+  function tierRate(days) { return days >= 180 ? 0.01 : days >= 90 ? 0.0075 : 0.005; }
+  var HELD = 0, SINCE = {};
+  function rewardRate() { return tierRate(HELD); }
+  // a payout counts only wallets above 1M since the 1st of that month
+  function inTime(since) { var p = new Date(nextPay() * 1000); return !since || since <= Date.UTC(p.getUTCFullYear(), p.getUTCMonth(), 1) / 1000; }
+  function rawReward(v, days) { return v >= 1e6 ? Math.min(CAP, v * tierRate(days)) : 0; }
 
   // Load live data
   function loadLive() {
-    var rate = rewardRate();
     // Get pool reserves for price
     var p1 = fetchJ(ALGOD + "/v2/accounts/" + POOL + "/applications/" + TINYMAN).then(function (j) {
       var kv = (j["app-local-state"] || {})["key-value"] || [], r = {};
@@ -301,18 +310,21 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
       px.usdPerAlgo = r.asset_1_reserves / r.asset_2_reserves;
     }).catch(function () {});
     // Get all balances to calculate pool scaling
-    var p3 = allBalances().then(function (list) {
+    var p3 = fetchJ("./referrals-snapshot.json?v=" + Math.floor(Date.now() / 60000)).then(function (snap) {
+      snap.all_holders.forEach(function (h) { if (h.since) SINCE[h.address] = h.since; });
+      return snap.all_holders;
+    }).catch(function () { return allBalances(); }).then(function (list) {
       var sum = 0;
       list.forEach(function (b) {
         if (PROJECT[b.address] || b.deleted || b.amount <= 0) return;
-        sum += rawReward(b.amount / 1e6);
+        if (inTime(SINCE[b.address])) sum += rawReward(b.amount / 1e6, heldDays(SINCE[b.address]));
       });
       px.totalEligible = sum;
       px.scale = sum > POOL_LIMIT ? POOL_LIMIT / sum : 1;
     });
 
     Promise.allSettled([p1, p2, p3]).then(function () {
-      $("live-status").textContent = "Live from MainNet · rate " + (rate * 100) + "% / month";
+      $("live-status").textContent = "Live from MainNet · 0.5% to 1% a month";
       calc();
     });
   }
@@ -346,7 +358,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
     calc();
   });
 
-  document.querySelectorAll(".presets button").forEach(function (b) {
+  document.querySelectorAll(".presets button[data-v]").forEach(function (b) {
     b.addEventListener("click", function () {
       var v = parseInt(b.dataset.v);
       balInput.value = fmt(v);
@@ -355,17 +367,25 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--cyan), var
     });
   });
 
+  document.querySelectorAll("#held button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      HELD = +b.dataset.d;
+      document.querySelectorAll("#held button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      calc();
+    });
+  });
+
   function calc() {
     var balance = parseNum(balInput.value);
     var rate = rewardRate();
-    var raw = rawReward(balance);
+    var raw = rawReward(balance, HELD);
     var scaled = Math.floor(raw * px.scale);
     var monthly = scaled;
     var yearly = monthly * 12;
     var warn = $("warn");
 
     // Update presets active state
-    document.querySelectorAll(".presets button").forEach(function (b) { b.classList.toggle("active", parseInt(b.dataset.v) === balance); });
+    document.querySelectorAll(".presets button[data-v]").forEach(function (b) { b.classList.toggle("active", parseInt(b.dataset.v) === balance); });
 
     // Monthly
     $("r-monthly").textContent = fmt(monthly);

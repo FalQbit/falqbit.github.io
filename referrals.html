@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FALQBIT Referrals</title>
-<meta name="description" content="Invite a friend to FALQBIT. They unlock with Falcon-1024, buy and hold 1M for 3 days — both sides earn 250K each, paid on-chain from the public Rewards account. Stackable with the First Buy Match airdrop. First 500 referrals only, verified on-chain.">
+<title>FALQBIT Network</title>
+<meta name="description" content="Every community wallet holding FALQBIT and every invite recorded on-chain. The referral program is closed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -140,6 +140,8 @@ ul.refs li:last-child{border-bottom:0}
 .pgr .pinfo{color:var(--muted);font-size:12px;font-family:var(--mono)}
 a.raddr,a.rref{color:var(--cyan);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(63,224,208,.45)}
 a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
+.st{width:12px;height:12px;border-radius:50%;flex:none;border:1.5px solid #7683A6}.st.paid{background:var(--cyan);border-color:var(--cyan)}
+.lb .sub,.rsub{font-size:14px}.muted{font-size:13px}
 </style>
 </head>
 <body>
@@ -150,1663 +152,311 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     <a class="brand" href="./"><img src="./icon.png" alt="">FALQBIT</a>
     <nav class="pages" aria-label="Pages">
       <a href="./">Home</a>
-      <a href="./airdrop.html">Airdrop</a>
+      <a href="./referrals.html" class="active">Network</a>
       <a href="./app.html">App</a>
       <a href="./unlock.html">Unlock</a>
     </nav>
   </header>
 
-  <p class="eyebrow">Referral program</p>
-  <h1 class="hero">Invite. Hold. <em>Earn.</em></h1>
-  <p class="lede">Share your link. When someone new unlocks FALQBIT through the quantum gate, buys at least <b>1,000,000</b> and holds it for <b>3 days without selling</b>, <b>both of you earn 250,000 FALQBIT each</b> — paid from the public Rewards account in batches, each transfer signed manually. <b>First 500 referrals only.</b> Stackable with the <a href="./airdrop.html">First Buy Match</a> airdrop.</p>
+  <p class="eyebrow">Community network</p>
+  <h1 class="hero">The FALQBIT <em>network.</em></h1>
+  <p class="lede">Every community wallet holding FALQBIT, and every invite recorded on-chain. <b>The referral program closed on 26 December 2026.</b> New invites are no longer recorded and no further payouts will be made.</p>
 
-  <div class="strip">
-    <div class="sbox amber"><p class="k">Spots left</p><b id="s-spots">…</b><span id="s-spots-sub">of 500 total</span></div>
-    <div class="sbox"><p class="k">Invited total</p><b id="s-invited">…</b><span id="s-invited-sub">wallets invited via a link</span></div>
-    <div class="sbox"><p class="k">Qualifying now</p><b id="s-qual">…</b><span>holding 1M · 3-day clock</span></div>
-    <div class="sbox"><p class="k">Paid out</p><b id="s-paid">…</b><span id="s-paid-amt">—</span></div>
-    <div class="sbox"><p class="k" id="s-cd-k">Payout mode</p><b id="s-cd" class="tick" style="font-size:20px;padding-top:4px">Batch</b><span id="s-cd-s">manually signed · after 3-day hold</span></div>
-  </div>
-
-  <aside class="stack-box" aria-label="Stackable with airdrop">
-    <div class="sb-icon" aria-hidden="true">🎁</div>
-    <div class="sb-body">
-      <p class="sb-eyebrow"><span class="sb-live"></span>New · stackable bonus</p>
-      <h3>Referrals stack with the <em>First Buy Match</em> airdrop</h3>
-      <p>Your friend is a first-time FALQBIT buyer? They receive an <b>equal-amount airdrop</b> on top of the <b>250K referral bonus</b> — both from the same 3-day hold. You both win more.</p>
-    </div>
-    <a href="./airdrop.html" class="btn" style="padding:10px 16px;font-size:13px">See the airdrop →</a>
-  </aside>
-  <style>
-    .stack-box{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:14px;
-      background:linear-gradient(135deg,rgba(63,224,208,.09),rgba(156,144,255,.09));
-      border:1px solid rgba(63,224,208,.4);flex-wrap:wrap}
-    .sb-icon{font-size:32px;flex:none}
-    .sb-body{flex:1;min-width:220px}
-    .sb-body h3{font-size:17px;margin:4px 0 6px}
-    .sb-body h3 em{font-style:normal;color:var(--cyan)}
-    .sb-body p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-    .sb-body p b{color:var(--fg)}
-    .sb-eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin:0}
-    .sb-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:pulse 1.5s ease-in-out infinite}
-  </style>
-
-  <!-- THE NETWORK · live force-directed referral graph -->
-  <section class="network-wrap" aria-label="Referral network">
-    <div class="net-head">
+  <!-- THE NETWORK · every holder and every on-chain invite -->
+  <section class="network-wrap" id="network" aria-labelledby="nw-title">
+    <div class="nw-head">
       <div>
-        <p class="net-eyebrow"><span class="net-dot"></span> The Network · Live from the chain</p>
-        <h2 class="net-title">Every wallet. Every connection. <em>Live.</em></h2>
+        <p class="nw-eyebrow">From on-chain data</p>
+        <h2 class="nw-title" id="nw-title">Who joined. <em>Who stayed.</em></h2>
       </div>
-      <div class="net-stats">
-        <div class="ns"><span class="k">Holders</span><b id="net-holders">—</b></div>
-        <div class="ns"><span class="k">In network</span><b id="net-wallets">—</b></div>
-        <div class="ns"><span class="k">Referrals</span><b id="net-refs">—</b></div>
-        <div class="ns"><span class="k">Max depth</span><b id="net-depth">—</b></div>
-        <div class="ns"><span class="k">Rewards flowing</span><b id="net-rewards">—</b></div>
-      </div>
+      <form class="nw-search" id="nw-search" role="search">
+        <label class="nw-sr" for="nw-q">Find a wallet</label>
+        <input id="nw-q" type="search" placeholder="Paste a wallet address" autocomplete="off" spellcheck="false">
+        <button type="submit">Find</button>
+      </form>
     </div>
-    <div class="net-canvas-wrap">
-      <svg id="network-svg" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <radialGradient id="ng-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#3FE0D0" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-cyan" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#3FE0D0" stop-opacity="1"/>
-            <stop offset="60%" stop-color="#3FE0D0" stop-opacity=".4"/>
-            <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-violet" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#9C90FF" stop-opacity="1"/>
-            <stop offset="60%" stop-color="#9C90FF" stop-opacity=".4"/>
-            <stop offset="100%" stop-color="#9C90FF" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-amber" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#F5B942" stop-opacity="1"/>
-            <stop offset="60%" stop-color="#F5B942" stop-opacity=".4"/>
-            <stop offset="100%" stop-color="#F5B942" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-red" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FF7A7A" stop-opacity="1"/>
-            <stop offset="60%" stop-color="#FF7A7A" stop-opacity=".4"/>
-            <stop offset="100%" stop-color="#FF7A7A" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="ng-edge" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#9C90FF" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#3FE0D0" stop-opacity=".9"/>
-          </linearGradient>
-          <filter id="ng-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <filter id="ng-glow-strong" x="-100%" y="-100%" width="300%" height="300%">
-            <feGaussianBlur stdDeviation="6" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <!-- Multi-layer bloom for premium glow -->
-          <filter id="ng-bloom" x="-100%" y="-100%" width="300%" height="300%">
-            <feGaussianBlur stdDeviation="1.2" result="b1"/>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b2"/>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b3"/>
-            <feMerge>
-              <feMergeNode in="b3"/>
-              <feMergeNode in="b2"/>
-              <feMergeNode in="b1"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-          <!-- Nebula clouds -->
-          <radialGradient id="ng-nebula-violet" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#9C90FF" stop-opacity=".22"/>
-            <stop offset="50%" stop-color="#6E5EFF" stop-opacity=".08"/>
-            <stop offset="100%" stop-color="#9C90FF" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-nebula-cyan" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#3FE0D0" stop-opacity=".18"/>
-            <stop offset="50%" stop-color="#1FAE9E" stop-opacity=".06"/>
-            <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="ng-nebula-pink" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FF6EA5" stop-opacity=".12"/>
-            <stop offset="100%" stop-color="#FF6EA5" stop-opacity="0"/>
-          </radialGradient>
-          <!-- Edge gradient with brighter center -->
-          <linearGradient id="ng-edge-live" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#9C90FF" stop-opacity=".2"/>
-            <stop offset="50%" stop-color="#3FE0D0" stop-opacity=".95"/>
-            <stop offset="100%" stop-color="#9C90FF" stop-opacity=".2"/>
-          </linearGradient>
-        </defs>
-        <!-- Nebula clouds (very back, drifts slowly) -->
-        <g id="net-nebula" class="net-nebula" style="pointer-events:none">
-          <ellipse cx="220" cy="140" rx="340" ry="220" fill="url(#ng-nebula-violet)"/>
-          <ellipse cx="720" cy="400" rx="320" ry="200" fill="url(#ng-nebula-cyan)"/>
-          <ellipse cx="500" cy="270" rx="200" ry="140" fill="url(#ng-nebula-pink)"/>
-        </g>
-        <!-- Starfield background -->
-        <g id="net-stars"></g>
-        <!-- Holder dots (all FALQBIT holders, behind the referral network) -->
-        <g id="net-holder-dots"></g>
-        <!-- Edges (behind nodes) -->
-        <g id="net-edges"></g>
-        <!-- Flowing particles -->
-        <g id="net-particles"></g>
-        <!-- Nodes (on top) -->
-        <g id="net-nodes"></g>
-        <!-- Tooltip layer -->
-        <g id="net-tooltip" style="display:none;pointer-events:none"></g>
-      </svg>
-      <div class="net-overlay-empty" id="net-empty" hidden>
-        <div class="noe-inner">
-          <span class="noe-ico">🕸️</span>
-          <p class="noe-title">The network is waiting.</p>
-          <p class="noe-sub">Be the first to share your link — your wallet becomes the center of the first chain.</p>
-        </div>
-      </div>
+    <dl class="nw-stats">
+      <div><dt>Holders</dt><dd id="nw-holders">—</dd></div>
+      <div><dt>Holding 1M+</dt><dd id="nw-strong">—</dd></div>
+      <div><dt>Invites on-chain</dt><dd id="nw-invites">—</dd></div>
+      <div><dt>Invited, still 1M+</dt><dd id="nw-stayed">—</dd></div>
+      <div><dt>Invite + match paid</dt><dd id="nw-paid">—</dd></div>
+    </dl>
+    <div class="nw-filters" id="nw-filters" role="group" aria-label="Highlight wallets">
+      <button type="button" data-f="all" aria-pressed="true">All <b></b></button>
+      <button type="button" data-f="strong" aria-pressed="false"><i class="d strong"></i>Holding 1M+ <b></b></button>
+      <button type="button" data-f="small" aria-pressed="false"><i class="d small"></i>Under 1M <b></b></button>
+      <button type="button" data-f="gone" aria-pressed="false"><i class="d gone"></i>No longer holding <b></b></button>
     </div>
-    <div class="net-legend">
-      <span class="lgd"><span class="dot dot-cyan"></span> Paid</span>
-      <span class="lgd"><span class="dot dot-violet"></span> Qualified · waiting payout</span>
-      <span class="lgd"><span class="dot dot-amber"></span> Holding · in 3-day clock</span>
-      <span class="lgd"><span class="dot dot-red"></span> Below 1M · clock stopped</span>
-      <span class="lgd"><span class="dot dot-core"></span> Referrer only · no activity yet</span>
-      <span class="lgd"><span class="dot dot-holder"></span> Holder · not in network</span>
-      <span class="lgd-note">Bright nodes = referral network · dim dots = other holders · hover any for details</span>
+    <p class="nw-msg" id="nw-msg" role="status"></p>
+    <div class="nw-stage">
+      <svg id="nw-svg" role="img" aria-label="Map of FALQBIT wallets, linked by on-chain invites. Use the search box to look up one wallet."><g id="nw-edges"></g><g id="nw-nodes"></g></svg>
+      <aside class="nw-card" id="nw-card" hidden></aside>
     </div>
+    <p class="nw-note">Bigger circle = bigger balance. A line = an invite recorded on-chain. Tap any wallet for its details.</p>
   </section>
   <style>
-    .network-wrap{margin-top:30px;background:linear-gradient(180deg,#0E1528,#0A0F1E);border:1px solid var(--line);border-radius:18px;padding:22px 20px;position:relative;overflow:hidden}
-    .network-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 80% -20%,rgba(63,224,208,.08),transparent 60%),radial-gradient(600px 400px at -10% 120%,rgba(156,144,255,.08),transparent 60%);pointer-events:none}
-    .net-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:16px;position:relative;z-index:2}
-    .net-eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px}
-    .net-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 20px rgba(63,224,208,.5);animation:pulse 1.5s ease-in-out infinite}
-    .net-title{font:800 26px/1.1 var(--display);letter-spacing:-.02em;margin:0}
-    .net-title em{font-style:normal;background:linear-gradient(100deg,#3FE0D0,#9C90FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .net-stats{display:flex;gap:16px;flex-wrap:wrap}
-    .ns{min-width:88px;text-align:right}
-    .ns .k{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
-    .ns b{font:800 22px/1 var(--display);background:linear-gradient(100deg,#3FE0D0,#9C90FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .net-canvas-wrap{position:relative;background:radial-gradient(900px 500px at 50% 50%,rgba(63,224,208,.03),transparent 70%);border-radius:14px;overflow:hidden;min-height:480px}
-    #network-svg{width:100%;height:auto;display:block;cursor:grab}
-    #network-svg:active{cursor:grabbing}
-    .net-overlay-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,15,30,.4);backdrop-filter:blur(2px)}
-    .net-overlay-empty[hidden]{display:none!important}
-    .noe-inner{text-align:center;max-width:340px;padding:24px}
-    .noe-ico{font-size:48px;display:block;margin-bottom:12px}
-    .noe-title{font:700 18px/1.2 var(--display);margin:0 0 6px;color:var(--fg)}
-    .noe-sub{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
-    .net-legend{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);position:relative;z-index:2}
-    .lgd{display:inline-flex;align-items:center;gap:7px;font:500 11.5px/1 var(--mono);color:var(--muted)}
-    .lgd .dot{width:9px;height:9px;border-radius:50%;flex:none}
-    .dot-cyan{background:#3FE0D0;box-shadow:0 0 6px #3FE0D0}
-    .dot-violet{background:#9C90FF;box-shadow:0 0 6px #9C90FF}
-    .dot-amber{background:#F5B942;box-shadow:0 0 6px #F5B942}
-    .dot-red{background:#FF7A7A;box-shadow:0 0 6px #FF7A7A}
-    .dot-core{background:var(--line);border:1px solid var(--muted)}
-    .dot-holder{background:rgba(169,180,208,.5);box-shadow:0 0 4px rgba(169,180,208,.4)}
-    .nh-dot{cursor:pointer;transition:opacity .15s ease,transform .25s ease;transform-origin:center;transform-box:fill-box}
-    .nh-dot:hover{opacity:1 !important;transform:scale(2.2)}
-    /* MODERN: twinkle like real stars — staggered so whole field feels alive */
-    .nh-twinkle{animation:nh-twinkle 5.5s ease-in-out infinite}
-    @keyframes nh-twinkle{
-      0%,100%{opacity:.55;transform:scale(1)}
-      35%{opacity:.85;transform:scale(1.12)}
-      70%{opacity:.4;transform:scale(.92)}
-    }
-    /* MODERN: medium whales — violet-tinted, slow breath */
-    .nh-whale{animation:nh-whale-breath 7s ease-in-out infinite}
-    @keyframes nh-whale-breath{
-      0%,100%{opacity:.75;transform:scale(1)}
-      50%{opacity:1;transform:scale(1.35)}
-    }
-    /* MODERN: big whales — cyan-tinted, glow + strong breath */
-    .nh-whale-big{animation:nh-whalebig-breath 5s ease-in-out infinite}
-    @keyframes nh-whalebig-breath{
-      0%,100%{opacity:.85;transform:scale(1)}
-      50%{opacity:1;transform:scale(1.55)}
-    }
-    .lgd-note{margin-left:auto;font:400 11.5px/1 var(--mono);color:var(--muted);font-style:italic;opacity:.8}
-    /* SVG classes */
-    .nn-group{cursor:pointer}
-    .nn-inner{transition:transform .2s cubic-bezier(.22,1,.36,1);transform-origin:center;transform-box:fill-box}
-    .nn-group:hover .nn-inner{transform:scale(1.18)}
-    .nn-ring{fill:none;stroke-width:1.5;opacity:.6}
-    .nn-core{transition:r .2s}
-    .nn-pulse{opacity:.3;animation:nn-pulse 2.5s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
-    @keyframes nn-pulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.5;transform:scale(1.15)}}
-    /* MODERN UPGRADES ----------------------------------------------- */
-    /* Breathing core glow — subtle alive feel on active nodes */
-    .nn-core{transition:r .2s;animation:core-breath 4.5s ease-in-out infinite}
-    @keyframes core-breath{0%,100%{filter:url(#ng-glow) brightness(1)}50%{filter:url(#ng-bloom) brightness(1.15)}}
-    /* Nebula drift — slow cosmic movement */
-    .net-nebula{animation:nebula-drift 42s ease-in-out infinite}
-    @keyframes nebula-drift{
-      0%,100%{transform:translate(0,0) rotate(0deg)}
-      33%{transform:translate(-18px,8px) rotate(.3deg)}
-      66%{transform:translate(14px,-12px) rotate(-.2deg)}
-    }
-    /* Edges — flowing energy dash + brighter when active */
-    .ne-line{fill:none;stroke:url(#ng-edge-live);stroke-width:1.4;opacity:.65;stroke-linecap:round;stroke-dasharray:4,7;animation:dash-flow 6s linear infinite}
-    .ne-line.ne-paid{opacity:1;stroke-width:2.2;filter:url(#ng-bloom);animation-duration:3s}
-    @keyframes dash-flow{to{stroke-dashoffset:-110}}
-    /* Particles — brighter with chromatic trail */
-    .np-particle{fill:#3FE0D0;filter:url(#ng-bloom);opacity:.9}
-    .nt-bg{fill:rgba(18,26,48,.96);stroke:rgba(63,224,208,.5);stroke-width:1;filter:url(#ng-glow)}
-    .nt-title{fill:#E8ECF6;font:600 11px var(--mono);letter-spacing:.06em}
-    .nt-row{fill:#A9B4D0;font:500 10.5px var(--mono);letter-spacing:.04em}
-    .nt-val{fill:#3FE0D0;font:600 10.5px var(--mono)}
-    .nt-cta{fill:#3FE0D0;font:600 10.5px var(--mono);letter-spacing:.08em}
-    .star{fill:rgba(169,180,208,.18)}
-    .star-med{fill:rgba(169,180,208,.4)}
-    .star-bright{fill:rgba(63,224,208,.65);filter:url(#ng-glow)}
+    .network-wrap{margin-top:30px;background:#0D1427;border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+    .nw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .nw-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+    .nw-eyebrow{font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 8px}
+    .nw-title{font:800 28px/1.1 var(--display)}
+    .nw-title em{font-style:normal;color:var(--cyan)}
+    .nw-search{display:flex;gap:8px;flex:0 1 340px;min-width:0}
+    .nw-search input{flex:1;min-width:0;background:var(--ground);border:1px solid var(--line);border-radius:9px;color:var(--fg);font:500 13px/1.2 var(--mono);padding:11px 12px}
+    .nw-search button,.nw-filters button{background:var(--raise);border:1px solid var(--line);color:var(--fg);border-radius:9px;font:500 13px/1.2 var(--body);padding:10px 13px;cursor:pointer}
+    .nw-search button:hover,.nw-filters button:hover{border-color:var(--cyan)}
+    .network-wrap :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .nw-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:20px 0}
+    .nw-stats dt{font-size:13px;color:var(--muted);line-height:1.35}
+    .nw-stats dd{margin:2px 0 0;font:800 24px/1.15 var(--display);font-variant-numeric:tabular-nums}
+    .nw-stats small{font:500 13px/1 var(--body);color:var(--muted)}
+    .nw-filters{display:flex;flex-wrap:wrap;gap:8px}
+    .nw-filters button{display:inline-flex;align-items:center;gap:7px}
+    .nw-filters button b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+    .nw-filters button[aria-pressed=true]{border-color:var(--cyan);background:rgba(63,224,208,.12)}
+    .nw-filters .d{width:10px;height:10px;border-radius:50%;flex:none}
+    .d.strong{background:var(--cyan)} .d.small{background:var(--violet)} .d.gone{border:1.5px solid #7683A6}
+    .nw-msg{margin:10px 0 0;font-size:14px;color:var(--amber)} .nw-msg:empty{display:none}
+    .nw-stage{position:relative;margin-top:14px;background:var(--ground);border-radius:12px;overflow:hidden}
+    #nw-svg{display:block;width:100%;height:auto}
+    #nw-edges line{stroke:#4A5A85;stroke-width:1.1;transition:opacity .2s}
+    #nw-edges line.live{stroke:rgba(63,224,208,.6)}
+    #nw-edges line.hot{stroke:var(--fg);stroke-width:2}
+    .nw-n{cursor:pointer;transition:opacity .2s}
+    .nw-n .hit{fill:transparent}
+    .nw-n.strong .c{fill:var(--cyan)} .nw-n.small .c{fill:var(--violet)}
+    .nw-n.gone .c{fill:var(--ground);stroke:#7683A6;stroke-width:1.4}
+    .nw-n .sel{fill:none;stroke:transparent;stroke-width:2.2}
+    .nw-n:hover .sel,.nw-n.picked .sel{stroke:var(--fg)}
+    .nw-n text{fill:#07202A;font:600 11px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+    .nw-n.gone text,.nw-n.small text{fill:var(--fg)}
+    .nw-n.small text{fill:#120E33}
+    .nw-dim{opacity:.1}
+    .nw-card{position:absolute;top:12px;right:12px;width:270px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.4}
+    .nw-card[hidden]{display:none}
+    .nw-card h3{font:500 15px/1.3 var(--mono);letter-spacing:0;padding-right:30px}
+    .nw-card .x{position:absolute;top:6px;right:6px;width:36px;height:36px;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+    .nw-card dl{margin:10px 0 0;display:grid;gap:7px}
+    .nw-card dl div{display:flex;justify-content:space-between;gap:12px}
+    .nw-card dt{color:var(--muted)} .nw-card dd{margin:0;text-align:right}
+    .nw-card dd button{background:none;border:0;padding:0;color:var(--cyan);font:500 13px var(--mono);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .nw-card .lora{display:inline-block;margin-top:12px}
+    .nw-note{margin:12px 0 0;font-size:14px;color:var(--muted)}
     @media (max-width:640px){
-      .net-title{font-size:20px}
-      .ns b{font-size:18px}
-      .lgd-note{margin-left:0;flex-basis:100%}
-      .net-stats{gap:12px}
+      .nw-title{font-size:24px} .nw-search{flex-basis:100%}
+      .nw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .nw-card{position:relative;top:0;right:0;width:auto;border-radius:0;border-width:1px 0 0}
     }
+    @media (prefers-reduced-motion:reduce){.nw-n,#nw-edges line{transition:none}}
   </style>
 
-  <div class="steps">
-    <article class="step">
-      <span class="n">HOW IT WORKS</span>
-      <h3>Share your link</h3>
-      <p>Every unlocked holder with <b>1M+ FALQBIT held 3+ days</b> gets a personal invite link. Your friend opens it, unlocks with Falcon-1024 and buys FALQBIT — the referral is recorded <b>on-chain</b>, inside the unlock itself. No sign-ups, no cookies, no trust needed.</p>
-      <p>Make sure your friend opens <b>your link before unlocking</b> — the invite is written into the unlock transaction and can't be added afterwards.</p>
-      <span class="lock">Min. 1,000,000 FALQBIT to refer</span>
-    </article>
-    <article class="step">
-      <span class="n">THE RULES</span>
-      <h3>Real holders only</h3>
-      <div class="tiers">
-        <div><span>Friend is new to FALQBIT</span><b>required</b></div>
-        <div><span>Falcon-1024 unlock</span><b>required</b></div>
-        <div><span>Friend buys &amp; holds</span><b>1,000,000+</b></div>
-        <div><span>Holds without selling</span><b>3 days</b></div>
-        <div><span>Referrer reward</span><b>250,000</b></div>
-        <div><span>Friend reward</span><b>250,000</b></div>
-        <div><span>Max paid referrals</span><b>10 / wallet</b></div>
-        <div><span>Invites per friend</span><b>1 only</b></div>
-      </div>
-      <p>Every condition is verified on-chain before payout. If the balance dips below 1M, the 3-day clock restarts.</p>
-    </article>
-    <article class="step">
-      <span class="n">PAYOUT</span>
-      <h3>Paid per wallet, on-chain</h3>
-      <p>Valid referrals are detected <b>automatically</b> once the 3-day hold completes, then paid per wallet in the next batch — straight from the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. No weekly batches. Every payment can be checked by anyone.</p>
-      <p><b>Limited program:</b> first <b>500 referrals</b> — when they're gone, they're gone. Hard stop on <b id="p-end">Feb 28, 2027</b> either way.</p>
-      <span class="lock amber" id="p-spots-lock">… of 500 spots remaining</span>
-    </article>
-  </div>
-
-  <div class="linkbox">
-    <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px">
-      <div>
-        <h3 style="margin:0 0 2px">Get your invite link</h3>
-        <p class="sub" style="margin:0">Connect Pera or paste your wallet address.</p>
-      </div>
-      <button class="btn ghost" id="ref-connect" type="button" style="padding:10px 16px">🔗 Connect Pera</button>
-    </div>
-    <div class="lrow">
-      <input id="gen-in" placeholder="Your Algorand address (58 characters)" autocomplete="off" spellcheck="false">
-      <button class="btn" id="gen-btn" type="button">Generate link</button>
-    </div>
-    <div class="linkout" id="gen-out"></div>
-  </div>
-
   <div class="lb">
-    <h3>Audit any wallet</h3>
-    <p class="sub">Paste any Algorand address to see everything about it in the program — as a referrer, as a friend, or both.</p>
-    <div class="lrow">
-      <input id="audit-in" placeholder="Any Algorand address (58 characters)" autocomplete="off" spellcheck="false">
-      <button class="btn" id="audit-btn" type="button">Check</button>
-    </div>
-    <div id="audit-out" style="margin-top:14px;display:none"></div>
-  </div>
-
-  <div class="lb">
-    <h3>Live activity · 3-day hold clock</h3>
-    <p class="sub">Every invited wallet and its clock, straight from the chain.</p>
-    <p class="sub" id="snapshot-stamp" style="font-family:var(--mono);font-size:12px;opacity:.75"></p>
-    <div id="loading"><span class="spin"></span>Reading the chain…</div>
+    <h3>Invite record</h3>
+    <p class="sub">All invites recorded while the program was open, newest first.</p>
+    <p class="sub" id="snapshot-stamp"></p>
+    <div id="loading"><span class="spin"></span>Reading the record…</div>
     <ul class="refs" id="act-list"></ul>
     <div class="pgr" id="act-pager" hidden></div>
   </div>
 
   <div class="lb">
-    <h3>Leaderboard</h3>
-    <p class="sub">Top referrers — live from the chain.</p>
+    <h3>Invites by wallet</h3>
     <div class="tblwrap">
       <table class="board" id="board">
-        <tr><th>#</th><th>Referrer</th><th>Invited</th><th>In hold</th><th>Earned as referrer</th><th>Status</th></tr>
-        <tr id="board-empty"><td colspan="6" class="muted">No referrals yet — be the first.</td></tr>
+        <thead><tr><th>#</th><th>Wallet</th><th>Invited</th><th>Still 1M+</th><th>Paid as referrer</th></tr></thead>
+        <tbody></tbody>
       </table>
     </div>
   </div>
 
-  <p class="note">Every rule is enforced against the blockchain itself: the invite lives in the unlock transaction's note, balances are replayed from transfer history, and each payout carries a note naming the referral and the side it settles (referrer or friend) — so double payments are impossible and anyone can audit the whole program. Self-referrals and project wallets are excluded. No retroactive referrals: the invite must be present at unlock time.</p>
+  <p class="note">Invites were written into the unlock transaction and payouts carry a note naming the referral, so this record can be checked against the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. See also the closed <a href="./airdrop.html">First Buy Match</a>.</p>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var IDX = "https://mainnet-idx.4160.nodely.dev";
-  var IDX_FB = "https://mainnet-idx.algonode.cloud";
+  var LORA = "https://lora.algokit.io/mainnet", PAGE = 1, PER_PAGE = 25, CFG = null;
   function $(id) { return document.getElementById(id); }
-  function fmt(n, d) { return n.toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  function short(a) { return a ? a.slice(0, 5) + "…" + a.slice(-5) : "—"; }
-  function f2(n) { return (n < 10 ? "0" : "") + n; }
-  function fmtCd(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
-    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-    return d + "d " + f2(h) + ":" + f2(m) + ":" + f2(x);
-  }
-  // Two-layer cache: in-memory + localStorage. 60s TTL — longer to reduce indexer pressure.
-  var _cache = {};
-  var CACHE_TTL = 60 * 1000;
-  var STALE_MAX = 24 * 60 * 60 * 1000;  // 24h — always better than a dead page
-  var RATE_LIMITED_UNTIL = 0;
-  function _ssGet(k) { try { var v = localStorage.getItem("fqr4:" + k); return v ? JSON.parse(v) : null; } catch { return null; } }
-  function _ssSet(k, v) { try { localStorage.setItem("fqr4:" + k, JSON.stringify(v)); } catch {} }
-  // Round-robin counter — spreads load across both indexers instead of hammering one
-  var _rrCounter = 0;
-  // Smart fetch: tries primary → fallback (just ONE attempt each, no retries on top).
-  // On 429 (rate limit) we STOP trying for 60s — retries make rate-limits worse.
-  function fetchJSON(url) {
-    var hit = _cache[url] || _ssGet(url);
-    if (hit && Date.now() - hit.t < CACHE_TTL) { _cache[url] = hit; return Promise.resolve(hit.d); }
-    if (Date.now() < RATE_LIMITED_UNTIL) {
-      if (hit && Date.now() - hit.t < STALE_MAX) return Promise.resolve(hit.d);
-      return Promise.reject(new Error("rate-limited; no cache"));
-    }
-    // Round-robin: alternate which indexer goes first — balances load, halves per-host pressure
-    var useFirstSwapped = (_rrCounter++ % 2) === 1;
-    var primary = useFirstSwapped ? (url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : url) : url;
-    var fb = useFirstSwapped
-      ? (url.indexOf(IDX) === 0 ? url : null)
-      : (url.indexOf(IDX) === 0 ? IDX_FB + url.slice(IDX.length) : null);
-    url = primary;
-    function store(d) { var rec = { t: Date.now(), d: d }; _cache[url] = rec; _ssSet(url, rec); return d; }
-    function tryOne(target) {
-      return fetch(target).then(function (r) {
-        if (r.status === 429 || r.status === 503) {
-          RATE_LIMITED_UNTIL = Date.now() + 60 * 1000;
-          throw new Error("rate-limited");
-        }
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      });
-    }
-    return tryOne(url).then(store)
-      .catch(function (e1) {
-        if (!fb || e1.message === "rate-limited") {
-          if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
-          throw e1;
-        }
-        return tryOne(fb).then(store)
-          .catch(function (e2) {
-            if (hit && Date.now() - hit.t < STALE_MAX) return hit.d;
-            throw e2;
-          });
-      });
-  }
-
-  var CFG = null, R = null, NET = null;
-  var EXTRA_EXCLUDED = [
-    "YW5KDBPXOFQUDLAXBLSTMGB7TH77Y6HUNVVG4FLWYSKKCHLLYYCR5UHXZM",
-    "SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4"
-  ];
-  var EXCLUDED = {};
-  var MICRO = 1e6;
-
-  fetch("./falqbit-config.json").then(function (r) { return r.json(); }).then(function (cfg) {
-    CFG = cfg; NET = cfg.mainnet; R = cfg.referral;
-    [NET.project, NET.team, NET.rewards, NET.pool, NET.app_address].concat(EXTRA_EXCLUDED).forEach(function (a) { EXCLUDED[a] = 1; });
-    $("p-end").textContent = new Date(R.end).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-    startCountdown();
-    load();
-  }).catch(function () { $("loading").innerHTML = "Could not load program config."; });
-
-  /* countdown: before start → counts to start; after start → shows "Auto per wallet" (no batches) */
-  function startCountdown() {
-    function tick() {
-      var now = Date.now();
-      var start = Date.parse(R.start), end = Date.parse(R.end);
-      if (now < start) {
-        $("s-cd-k").textContent = "Starts in";
-        $("s-cd").textContent = fmtCd(start - now);
-        $("s-cd-s").textContent = new Date(start).toUTCString().slice(0, 16);
-      } else if (now > end) {
-        $("s-cd-k").textContent = "Program";
-        $("s-cd").textContent = "Ended";
-        $("s-cd-s").textContent = "thank you!";
-      } else {
-        $("s-cd-k").textContent = "Payout mode";
-        $("s-cd").textContent = "Batch";
-        $("s-cd-s").textContent = "manually signed · after 3-day hold";
-      }
-    }
-    tick(); setInterval(tick, 1000);
-  }
-
-  /* ---- chain data ---- */
-  function pageAll(url, cap) {
-    function page(next, acc) {
-      acc = acc || [];
-      return fetchJSON(url + (next ? "&next=" + encodeURIComponent(next) : "")).then(function (j) {
-        j = j || {}; acc = acc.concat(j.transactions || []);
-        if (j["next-token"] && (j.transactions || []).length && acc.length < (cap || 10000)) return page(j["next-token"], acc);
-        return acc;
-      });
-    }
-    return page();
-  }
-
-  function noteB64(s) { return encodeURIComponent(btoa(s)); }
-  function decodeNote(n) { try { return atob(n); } catch (e) { return ""; } }
-
-  var REFS = [];           // {referred, referrer, t}
-  var PAID_REFERRER = {};  // referred -> {amount, t, to} — referrer side paid
-  var PAID_REFERRED = {};  // referred -> {amount, t, to} — friend side paid
-  var STATES = {};         // referred -> {bal, qualStart, status}
-
-  // note prefixes + rewards (populated after config loads, since `R` is fetched async)
-  var NOTE_R, NOTE_F, REWARD_R, REWARD_F;
-  function initConstants() {
-    NOTE_R = R.payout_note_referrer_prefix || R.payout_note_prefix || "falqbit-refpay-r:";
-    NOTE_F = R.payout_note_referred_prefix || "falqbit-refpay-f:";
-    REWARD_R = R.reward_referrer || R.reward || 250000;
-    REWARD_F = R.reward_referred || R.reward || 250000;
-  }
-
-  // Read from pre-computed snapshot (updated every 5 min by GitHub Actions).
-  // Zero calls to indexer from the browser — no rate-limit possible.
-  function load() {
-    initConstants();
-    var cacheBuster = Math.floor(Date.now() / 60000);
-    fetch("./referrals-snapshot.json?v=" + cacheBuster, { cache: "no-store" })
-      .then(function (r) {
-        if (!r.ok) throw new Error("snapshot " + r.status);
-        return r.json();
-      })
-      .then(function (snap) {
-        // Populate REFS from snapshot
-        REFS = snap.refs.map(function (r) {
-          return { referred: r.referred, referrer: r.referrer, t: r.t };
-        });
-        // Populate STATES
-        Object.keys(snap.states || {}).forEach(function (addr) {
-          STATES[addr] = snap.states[addr];
-        });
-        // Populate PAID
-        Object.keys(snap.paid_referrer || {}).forEach(function (addr) {
-          PAID_REFERRER[addr] = snap.paid_referrer[addr];
-        });
-        Object.keys(snap.paid_referred || {}).forEach(function (addr) {
-          PAID_REFERRED[addr] = snap.paid_referred[addr];
-        });
-        var allHoldersRaw = snap.all_holders || [];
-        var agg = snap.aggregate || {};
-
-        // Full ranking (all 119 holders sorted by balance desc) — used for the rank shown in tooltips
-        // so it matches the Top Holders list on index.html exactly.
-        window.ALL_HOLDERS_SORTED = allHoldersRaw.slice().sort(function (a, b) { return b.amount - a.amount; });
-
-        renderStats();
-        renderActivity();
-        renderBoard();
-        renderNetwork();  // populates NET_GRAPH.nodes
-
-        // Now filter: exclude holders already rendered as network nodes
-        NET_HOLDERS = allHoldersRaw.filter(function (h) {
-          return !NET_GRAPH.nodes[h.address];
-        });
-        NET_HOLDERS.sort(function (a, b) { return b.amount - a.amount; });
-
-        // OVERRIDE stats with the authoritative values from the snapshot's aggregate
-        // (renderStats computes referrals-only; snapshot includes airdrop combination)
-        function _fmtK(n) {
-          if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-          if (n >= 1e3) return (n / 1e3).toFixed(0) + "K";
-          return n.toLocaleString("en-US");
-        }
-        if (agg.holders_total !== undefined && $("net-holders")) {
-          $("net-holders").textContent = fmt(agg.holders_total);
-        }
-        if (agg.rewards_flowing_micro !== undefined && $("net-rewards")) {
-          $("net-rewards").textContent = _fmtK(agg.rewards_flowing_micro);
-        }
-        if (agg.max_depth !== undefined && $("net-depth")) {
-          $("net-depth").textContent = fmt(agg.max_depth);
-        }
-
-        setTimeout(function () { if (typeof paintHolders === "function") paintHolders(); }, 300);
-
-        // Show last-updated indicator
-        var updated = new Date(snap.updated_at);
-        var ago = Math.floor((Date.now() - updated.getTime()) / 60000);
-        var agoText = ago < 1 ? "just now" : ago === 1 ? "1 minute ago" : ago + " minutes ago";
-        var stampEl = document.getElementById("snapshot-stamp");
-        if (stampEl) stampEl.textContent = "Last updated " + agoText + " · refreshes every 5 min";
-      })
-      .catch(function (e) {
-        console.error(e);
-        $("loading").innerHTML = '<div style="padding:16px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.3);border-radius:10px;color:var(--red)">⚠️ Snapshot unavailable. The scheduled refresh runs every 5 min — try again shortly. Your data is safe on-chain.</div>';
-      });
-  }
-
-  /* ---- Universe mode: fetch every FALQBIT holder on-chain and render as background stars ---- */
-  var NET_HOLDERS = [];
-  function loadAllHolders() {
-    if (!NET || !NET.asset_id) return;
-    var all = [];
-    function page(next) {
-      var url = IDX + "/v2/assets/" + NET.asset_id + "/balances?limit=1000&currency-greater-than=0" + (next ? "&next=" + encodeURIComponent(next) : "");
-      return fetchJSON(url).then(function (j) {
-        all = all.concat(j.balances || []);
-        if (j["next-token"] && (j.balances || []).length && all.length < 10000) return page(j["next-token"]);
-        return all;
-      });
-    }
-    page().then(function (balances) {
-      var live = balances.filter(function (b) { return !b.deleted && b.amount > 0 && !EXCLUDED[b.address]; });
-      // Keep only holders not already in the referral network (they're rendered as bright planets)
-      NET_HOLDERS = live.filter(function (b) { return !NET_GRAPH.nodes[b.address]; });
-      NET_HOLDERS.sort(function (a, b) { return b.amount - a.amount; }); // biggest first for z-order
-      $("net-holders").textContent = fmt(live.length);
-      paintHolders();
-    }).catch(function () { /* silent — stars just won't appear */ });
-  }
-
-  // Simple deterministic hash for stable scattering
-  function _netHash(s) {
-    var h = 5381;
-    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-    return h;
-  }
-
-  function paintHolders() {
-    var g = $("net-holder-dots"); if (!g) return;
-    if (!NET_HOLDERS.length) { g.innerHTML = ""; return; }
-    // Size scale based on balance — log-normalized against max
-    var maxBal = NET_HOLDERS[0].amount || 1;
-    var html = "";
-    NET_HOLDERS.forEach(function (h, idx) {
-      var addr = h.address;
-      var h1 = _netHash(addr), h3 = _netHash(addr + "_r"), h4 = _netHash(addr + "_t");
-      var angle = ((h1 % 36000) / 100) * Math.PI / 180;
-      // Bias outward so holders orbit around the central referral cluster
-      var radiusNorm = Math.pow((h3 % 1000) / 1000, 0.5);
-      var r = 200 + radiusNorm * 160; // 200-360 from center (pushed further out)
-      var x = NET_CX + r * Math.cos(angle);
-      var y = NET_CY + r * Math.sin(angle);
-      // Clamp to bounds
-      x = Math.max(30, Math.min(NET_W - 30, x));
-      y = Math.max(30, Math.min(NET_H - 30, y));
-      // Size: log scale, 1.0-3.2 px (smaller, more star-like)
-      var frac = Math.log(h.amount + 1) / Math.log(maxBal + 1);
-      var size = 1.0 + frac * 2.2;
-      var opacity = 0.18 + frac * 0.32; // 0.18 to 0.50 — much more subtle
-      // MODERN: whales (top 15%) get a subtle cyan/violet tint and glow
-      var isWhale = frac > 0.55;
-      var isBigWhale = frac > 0.75;
-      var tintColor = isBigWhale
-        ? "rgba(63,224,208," + opacity.toFixed(2) + ")"   // cyan tint — big whales
-        : isWhale
-          ? "rgba(156,144,255," + opacity.toFixed(2) + ")" // violet tint — medium whales
-          : "rgba(169,180,208," + opacity.toFixed(2) + ")"; // neutral — rest
-      var filterAttr = isBigWhale ? ' filter="url(#ng-glow)"' : '';
-      // MODERN: twinkle delay staggered by hash so stars don't pulse in sync
-      var twinkleDelay = ((h4 % 1000) / 100).toFixed(1) + "s";
-      var cls = "nh-dot nh-twinkle" + (isBigWhale ? " nh-whale-big" : isWhale ? " nh-whale" : "");
-      // Invisible stroke expands the pointer hit-area without changing the visible size — kills hover flicker
-      html += '<circle class="' + cls + '" data-haddr="' + addr + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" fill="' + tintColor + '" stroke="rgba(0,0,0,0)" stroke-width="8" style="animation-delay:' + twinkleDelay + '"' + filterAttr + '/>';
-    });
-    g.innerHTML = html;
-    attachHolderHover();
-  }
-
-  function attachHolderHover() {
-    var dots = document.querySelectorAll('.nh-dot');
-    dots.forEach(function (el) {
-      el.onmouseenter = function () { showHolderTip(el.getAttribute('data-haddr')); };
-      el.onmouseleave = function () {
-        if (!MOBILE_TAPPED) hideNodeTip();
-      };
-      el.onclick = function (ev) {
-        var addr = el.getAttribute('data-haddr');
-        if (!addr) return;
-        if (LAST_HOVER_ADDR === addr && !MOBILE_TAPPED) {
-          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
-          return;
-        }
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (MOBILE_TAPPED === addr) {
-          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
-          MOBILE_TAPPED = null;
-          hideNodeTip();
-        } else {
-          MOBILE_TAPPED = addr;
-          showHolderTip(addr, true);
-        }
-      };
-      // track hover for touch detection
-      el.addEventListener('mouseenter', function () { LAST_HOVER_ADDR = el.getAttribute('data-haddr'); });
-    });
-  }
-
-  function showHolderTip(addr, isMobileTap) {
-    var h = NET_HOLDERS.find(function (x) { return x.address === addr; });
-    if (!h) return;
-    var tip = $("net-tooltip"); if (!tip) return;
-    var fq = h.amount / 1e6;
-    var fqLabel = fq >= 1e9 ? (fq/1e9).toFixed(2) + "B FALQBIT"
-                : fq >= 1e6 ? (fq/1e6).toFixed(2) + "M FALQBIT"
-                : fq >= 1e3 ? (fq/1e3).toFixed(1) + "K FALQBIT"
-                : Math.round(fq).toLocaleString() + " FALQBIT";
-    // Find this holder's rank among ALL holders (matches the Top Holders list on index.html)
-    var rank = 0;
-    var allSorted = window.ALL_HOLDERS_SORTED || NET_HOLDERS;
-    for (var i = 0; i < allSorted.length; i++) { if (allSorted[i].address === addr) { rank = i + 1; break; } }
-    var totalCommunityHolders = parseInt($("net-holders").textContent.replace(/,/g, '')) || allSorted.length;
-    var rows = [];
-    rows.push({ k: "Type", v: "HOLDER · NOT IN NETWORK" });
-    rows.push({ k: "Balance", v: fqLabel });
-    if (rank > 0) rows.push({ k: "Rank", v: "#" + rank + " of " + fmt(totalCommunityHolders) });
-    // Compute hash-position for tooltip placement
-    var h1 = _netHash(addr), h3 = _netHash(addr + "_r");
-    var angle = ((h1 % 36000) / 100) * Math.PI / 180;
-    var radiusNorm = Math.pow((h3 % 1000) / 1000, 0.55);
-    var rr = 180 + radiusNorm * 160;
-    var nx = Math.max(30, Math.min(NET_W - 30, NET_CX + rr * Math.cos(angle)));
-    var ny = Math.max(30, Math.min(NET_H - 30, NET_CY + rr * Math.sin(angle)));
-    var w = 260;
-    var hintH = isMobileTap ? 22 : 0;
-    var htH = 36 + rows.length * 16 + hintH + 6;
-    var tx = nx + 14, ty = ny - (htH + 10);
-    if (tx + w > NET_W) tx = nx - w - 14;
-    if (ty < 10) ty = ny + 20;
-    var html = '<rect class="nt-bg" x="' + tx + '" y="' + ty + '" width="' + w + '" height="' + htH + '" rx="10"/>';
-    html += '<text class="nt-title" x="' + (tx + 12) + '" y="' + (ty + 18) + '">' + short(addr) + '</text>';
-    rows.forEach(function (r, i) {
-      html += '<text class="nt-row" x="' + (tx + 12) + '" y="' + (ty + 36 + i * 16) + '">' + r.k + '</text>';
-      html += '<text class="nt-val" x="' + (tx + w - 12) + '" y="' + (ty + 36 + i * 16) + '" text-anchor="end">' + r.v + '</text>';
-    });
-    if (isMobileTap) {
-      var hy = ty + 36 + rows.length * 16 + 10;
-      html += '<line x1="' + (tx + 10) + '" y1="' + (hy - 6) + '" x2="' + (tx + w - 10) + '" y2="' + (hy - 6) + '" stroke="rgba(63,224,208,.25)" stroke-width="0.8"/>';
-      html += '<text class="nt-cta" x="' + (tx + w/2) + '" y="' + (hy + 6) + '" text-anchor="middle">Tap again to open on Lora  ↗</text>';
-    }
-    tip.innerHTML = html;
-    tip.style.display = "";
-  }
-
-  /* ---- Airdrop matches (augments net-rewards on the Network card) ---- */
-  var REFERRAL_REWARDS_TOTAL = 0; // set in renderNetwork/buildNetwork; used as base
-  function loadAirdropMatches() {
-    if (!CFG || !CFG.airdrop) return;
-    var A = CFG.airdrop;
-    var startT = Date.parse(A.start) / 1000;
-    var afterTimeIso = new Date(startT * 1000).toISOString();
-    var MICRO = 1e6;
-    var capMicro = A.cap_per_wallet * MICRO;
-
-    pageAll(
-      IDX + "/v2/assets/" + NET.asset_id + "/transactions?address=" + NET.pool + "&address-role=sender&tx-type=axfer&after-time=" + encodeURIComponent(afterTimeIso) + "&limit=1000",
-      5000
-    ).then(function (txns) {
-      // Extract pool-outbound FALQBIT: earliest buy per receiver
-      var earliest = {};
-      txns.forEach(function (t) {
-        var seen = {};
-        function check(tx) {
-          var ax = tx["asset-transfer-transaction"];
-          if (!ax || ax["asset-id"] !== NET.asset_id || tx.sender !== NET.pool) return;
-          var rcv = ax.receiver;
-          if (EXCLUDED[rcv]) return;
-          var tt = t["round-time"] || tx["round-time"] || 0;
-          if (tt < startT) return;
-          var key = rcv + ":" + ax.amount + ":" + tt;
-          if (seen[key]) return;
-          seen[key] = 1;
-          if (!earliest[rcv] || tt < earliest[rcv].t) earliest[rcv] = { amount: ax.amount, t: tt };
-        }
-        check(t);
-        (t["inner-txns"] || []).forEach(check);
-      });
-
-      var candidates = Object.keys(earliest);
-      if (!candidates.length) return 0;
-
-      // Verify first-time for each candidate in parallel (chunked)
-      var totalMatch = 0;
-      var chain = Promise.resolve();
-      for (var i = 0; i < candidates.length; i += 3) {
-        (function (chunk) {
-          chain = chain.then(function () {
-            return Promise.all(chunk.map(function (addr) {
-              return pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=100", 300)
-                .then(function (txs) {
-                  txs.sort(function (a, b) { return a["round-time"] - b["round-time"]; });
-                  var firstReceivedAt = null;
-                  for (var k = 0; k < txs.length; k++) {
-                    var t = txs[k], ax = t["asset-transfer-transaction"];
-                    if (ax && ax.receiver === addr && ax["asset-id"] === NET.asset_id && ax.amount > 0) {
-                      firstReceivedAt = t["round-time"]; break;
-                    }
-                    var found = false;
-                    (t["inner-txns"] || []).forEach(function (it) {
-                      if (found) return;
-                      var ia = it["asset-transfer-transaction"];
-                      if (ia && ia["asset-id"] === NET.asset_id && ia.receiver === addr && ia.amount > 0) {
-                        firstReceivedAt = t["round-time"]; found = true;
-                      }
-                    });
-                    if (firstReceivedAt !== null) break;
-                  }
-                  if (firstReceivedAt !== null && firstReceivedAt >= startT) {
-                    totalMatch += Math.min(earliest[addr].amount, capMicro);
-                  }
-                })
-                .catch(function () {});
-            }));
-          });
-        })(candidates.slice(i, i + 6));
-      }
-
-      return chain.then(function () { return totalMatch / MICRO; });
-    }).then(function (airdropMatches) {
-      if (!airdropMatches || !$("net-rewards")) return;
-      var total = REFERRAL_REWARDS_TOTAL + airdropMatches;
-      function fmtKMB(n) {
-        if (n >= 1e9) return (n/1e9).toFixed(2) + "B";
-        if (n >= 1e6) return (n/1e6).toFixed(2) + "M";
-        if (n >= 1e3) return (n/1e3).toFixed(0) + "K";
-        return Math.round(n).toLocaleString("en-US");
-      }
-      $("net-rewards").textContent = fmtKMB(total);
-    }).catch(function () { /* silent */ });
-  }
-
-  /* ---- THE NETWORK · force-directed referral graph ---- */
-  var NET_GRAPH = { nodes: {}, edges: [], anim: null, lastTick: 0, settled: 0 };
-  var NET_W = 900, NET_H = 540, NET_CX = 450, NET_CY = 270;
-
-  function statusColor(k) {
-    return k === "paid" ? "cyan"
-         : k === "half" ? "violet"
-         : k === "qual" ? "amber"
-         : k === "low"  ? "red"
-         : k === "wait" ? "violet"
-         : "core";
-  }
-
-  function buildNetwork() {
-    var g = NET_GRAPH;
-    // Preserve existing node positions when rebuilding (new refs come in live)
-    var prev = g.nodes;
-    g.nodes = {};
-    g.edges = [];
-
-    function node(addr) {
-      if (g.nodes[addr]) return g.nodes[addr];
-      var p = prev[addr];
-      g.nodes[addr] = {
-        addr: addr,
-        x: p ? p.x : NET_CX + (Math.random() - 0.5) * 300,
-        y: p ? p.y : NET_CY + (Math.random() - 0.5) * 220,
-        vx: p ? p.vx : 0, vy: p ? p.vy : 0,
-        refs: 0,            // how many referrals this wallet made
-        paid: 0,            // how many of those are paid
-        inHold: 0,          // how many of those are in hold
-        isReferred: false,  // whether this wallet was itself invited
-        status: "root",     // visual status for this node
-        isNew: !p           // fade-in for new nodes
-      };
-      return g.nodes[addr];
-    }
-
-    REFS.forEach(function (r) {
-      var a = node(r.referrer), b = node(r.referred);
-      a.refs++;
-      b.isReferred = true;
-      if (PAID_REFERRER[r.referred]) a.paid++;
-      var s = statusOf(r);
-      if (s.k === "qual") a.inHold++;
-      // referred wallet status
-      if (PAID_REFERRED[r.referred]) b.status = "paid";
-      else if (s.k === "qual") b.status = "qual";
-      else if (s.k === "low") b.status = "low";
-      else if (s.k === "wait" && s.pct === 100) b.status = "wait";
-      else b.status = "wait";
-      g.edges.push({ from: r.referrer, to: r.referred, key: r.referrer + ">" + r.referred });
-    });
-
-    // referrer-only wallets get status by their own paid count
-    Object.keys(g.nodes).forEach(function (k) {
-      var n = g.nodes[k];
-      if (!n.isReferred) {
-        n.status = n.paid > 0 ? "paid" : (n.inHold > 0 ? "qual" : "root");
-      }
-    });
-
-    // update top stats
-    var walletCount = Object.keys(g.nodes).length;
-    var refCount = g.edges.length;
-    // compute max depth via BFS from each root
-    var roots = Object.keys(g.nodes).filter(function (k) { return !g.nodes[k].isReferred; });
-    var maxDepth = 0;
-    var childrenMap = {};
-    g.edges.forEach(function (e) {
-      (childrenMap[e.from] = childrenMap[e.from] || []).push(e.to);
-    });
-    roots.forEach(function (root) {
-      var q = [{ a: root, d: 1 }];
-      while (q.length) {
-        var cur = q.shift();
-        if (cur.d > maxDepth) maxDepth = cur.d;
-        (childrenMap[cur.a] || []).forEach(function (c) { q.push({ a: c, d: cur.d + 1 }); });
-      }
-    });
-    // estimate rewards flowing (paid + reserved in-flight)
-    var paidAmt = (Object.keys(PAID_REFERRER).length * REWARD_R) + (Object.keys(PAID_REFERRED).length * REWARD_F);
-    var reserved = 0;
-    REFS.forEach(function (r) {
-      if (PAID_REFERRER[r.referred] && PAID_REFERRED[r.referred]) return;
-      var s = statusOf(r);
-      if (s.k === "qual" || (s.k === "wait" && s.pct === 100)) {
-        if (!PAID_REFERRER[r.referred]) reserved += REWARD_R;
-        if (!PAID_REFERRED[r.referred]) reserved += REWARD_F;
-      }
-    });
-    function fmtK(n) { if (n >= 1e6) return (n/1e6).toFixed(2) + "M"; if (n >= 1e3) return (n/1e3).toFixed(0) + "K"; return fmt(n); }
-    $("net-wallets").textContent = fmt(walletCount);
-    $("net-refs").textContent = fmt(refCount);
-    $("net-depth").textContent = fmt(maxDepth);
-    REFERRAL_REWARDS_TOTAL = paidAmt + reserved; // base for airdrop augmentation
-    $("net-rewards").textContent = fmtK(REFERRAL_REWARDS_TOTAL);
-
-    $("net-empty").hidden = walletCount > 0;
-  }
-
-  function renderNetwork() {
-    buildNetwork();
-    paintStars();
-    // Start/restart simulation; it self-stops when settled
-    NET_GRAPH.settled = 0;
-    if (!NET_GRAPH.anim) startNetAnim();
-    paintNetwork();
-  }
-
-  function paintStars() {
-    var g = $("net-stars"); if (!g) return;
-    if (g.childNodes.length > 0) return; // once
-    var s = "";
-
-    // Nebula clouds (soft colored glows - drawn first, behind everything)
-    s += '<circle cx="180" cy="160" r="260" fill="rgba(156,144,255,0.04)"/>';
-    s += '<circle cx="720" cy="420" r="300" fill="rgba(63,224,208,0.035)"/>';
-    s += '<circle cx="480" cy="80" r="220" fill="rgba(156,144,255,0.025)"/>';
-    s += '<circle cx="820" cy="100" r="180" fill="rgba(63,224,208,0.025)"/>';
-    s += '<circle cx="120" cy="450" r="200" fill="rgba(156,144,255,0.03)"/>';
-
-    // Stars — generate with varied sizes, keep bright ones for constellation lines
-    var stars = [];
-    for (var i = 0; i < 180; i++) {
-      var x = Math.random() * NET_W, y = Math.random() * NET_H;
-      var rr = Math.random();
-      var isBright = rr < 0.07;
-      var isMedium = !isBright && rr < 0.25;
-      var r = isBright ? (1.4 + Math.random() * 1.3) :
-               isMedium ? (0.7 + Math.random() * 0.6) :
-                          (0.25 + Math.random() * 0.4);
-      var cls = isBright ? "star-bright" : (isMedium ? "star-med" : "star");
-      stars.push({ x: x, y: y, r: r, bright: isBright });
-      s += '<circle class="' + cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2) + '"';
-      if (isBright || (isMedium && Math.random() < 0.3)) {
-        var delay = (Math.random() * 4).toFixed(1);
-        var dur = (2.5 + Math.random() * 3.5).toFixed(1);
-        s += '><animate attributeName="opacity" values="0.35;1;0.35" dur="' + dur + 's" begin="' + delay + 's" repeatCount="indefinite"/></circle>';
-      } else {
-        s += '/>';
-      }
-    }
-
-    // Cosmic web — faint constellation lines between nearby bright stars
-    var bright = stars.filter(function (s) { return s.bright; });
-    var links = 0, maxLinks = 14;
-    for (var i = 0; i < bright.length && links < maxLinks; i++) {
-      var nearest = null, nearestD = Infinity;
-      for (var j = 0; j < bright.length; j++) {
-        if (i === j) continue;
-        var dx = bright[j].x - bright[i].x, dy = bright[j].y - bright[i].y;
-        var d = Math.sqrt(dx*dx + dy*dy);
-        if (d > 60 && d < 220 && d < nearestD) { nearestD = d; nearest = bright[j]; }
-      }
-      if (nearest) {
-        var col = Math.random() < 0.5 ? "rgba(63,224,208,0.07)" : "rgba(156,144,255,0.07)";
-        s += '<line x1="' + bright[i].x.toFixed(1) + '" y1="' + bright[i].y.toFixed(1) + '" x2="' + nearest.x.toFixed(1) + '" y2="' + nearest.y.toFixed(1) + '" stroke="' + col + '" stroke-width="0.5"/>';
-        links++;
-      }
-    }
-
-    g.innerHTML = s;
-  }
-
-  function simulateStep() {
-    var g = NET_GRAPH;
-    var nodes = Object.keys(g.nodes).map(function (k) { return g.nodes[k]; });
-    if (!nodes.length) return false;
-    // physics params
-    var kRepel = 2600;
-    var kAttract = 0.025;
-    var targetLen = 110;
-    var kCenter = 0.012;
-    var damping = 0.84;
-
-    // repulsion
-    for (var i = 0; i < nodes.length; i++) {
-      for (var j = i + 1; j < nodes.length; j++) {
-        var a = nodes[i], b = nodes[j];
-        var dx = b.x - a.x, dy = b.y - a.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < 1) { d2 = 1; dx = 1; dy = 0; }
-        var d = Math.sqrt(d2);
-        var f = kRepel / d2;
-        var fx = f * dx / d, fy = f * dy / d;
-        a.vx -= fx; a.vy -= fy;
-        b.vx += fx; b.vy += fy;
-      }
-    }
-    // attraction along edges
-    g.edges.forEach(function (e) {
-      var a = g.nodes[e.from], b = g.nodes[e.to];
-      if (!a || !b) return;
-      var dx = b.x - a.x, dy = b.y - a.y;
-      var d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var f = kAttract * (d - targetLen);
-      var fx = f * dx / d, fy = f * dy / d;
-      a.vx += fx; a.vy += fy;
-      b.vx -= fx; b.vy -= fy;
-    });
-    // center gravity
-    nodes.forEach(function (n) {
-      n.vx += (NET_CX - n.x) * kCenter;
-      n.vy += (NET_CY - n.y) * kCenter;
-    });
-    // integrate
-    var totalKE = 0;
-    nodes.forEach(function (n) {
-      n.vx *= damping; n.vy *= damping;
-      n.x += n.vx; n.y += n.vy;
-      // bounds
-      var pad = 40;
-      if (n.x < pad) { n.x = pad; n.vx = -n.vx * 0.3; }
-      if (n.x > NET_W - pad) { n.x = NET_W - pad; n.vx = -n.vx * 0.3; }
-      if (n.y < pad) { n.y = pad; n.vy = -n.vy * 0.3; }
-      if (n.y > NET_H - pad) { n.y = NET_H - pad; n.vy = -n.vy * 0.3; }
-      totalKE += n.vx * n.vx + n.vy * n.vy;
-    });
-    return totalKE > 0.05 * nodes.length;
-  }
-
-  function paintNetwork() {
-    var g = NET_GRAPH;
-    var edgesG = $("net-edges"), nodesG = $("net-nodes");
-    if (!edgesG || !nodesG) return;
-
-    // edges
-    var eh = "";
-    g.edges.forEach(function (e) {
-      var a = g.nodes[e.from], b = g.nodes[e.to];
-      if (!a || !b) return;
-      var paid = PAID_REFERRER[e.to] || PAID_REFERRED[e.to];
-      eh += '<line class="ne-line' + (paid ? ' ne-paid' : '') + '" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '"/>';
-    });
-    edgesG.innerHTML = eh;
-
-    // nodes
-    var nh = "";
-    Object.keys(g.nodes).forEach(function (k) {
-      var n = g.nodes[k];
-      var size = 10 + Math.min(14, n.refs * 2.2); // scale with refs made
-      var sColor = statusColor(n.status);
-      var isReferrer = n.refs > 0;
-      // outer glow (for active)
-      if (n.status !== "root" || n.refs > 0) {
-        nh += '<circle class="nn-pulse" cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (size + 10) + '" fill="url(#ng-' + sColor + ')"/>';
-      }
-      nh += '<g class="nn-group" data-addr="' + n.addr + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">';
-      nh += '<g class="nn-inner">';
-      // halo / ring
-      if (isReferrer) {
-        nh += '<circle class="nn-ring" r="' + (size + 5) + '" stroke="#3FE0D0" stroke-dasharray="3,3" opacity=".45"/>';
-      }
-      // core
-      var coreFill = sColor === "core" ? "rgba(36,48,79,.9)" : "url(#ng-" + sColor + ")";
-      var coreStroke = sColor === "core" ? "rgba(169,180,208,.55)" : "rgba(232,236,246,.9)";
-      nh += '<circle class="nn-core" r="' + size + '" fill="' + coreFill + '" stroke="' + coreStroke + '" stroke-width="1.5" filter="url(#ng-glow)"/>';
-      // ref count badge for referrers
-      if (isReferrer) {
-        nh += '<text y="4" text-anchor="middle" fill="#0A0F1E" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="11" style="pointer-events:none">' + n.refs + '</text>';
-      }
-      nh += '</g></g>';
-    });
-    nodesG.innerHTML = nh;
-
-    // particles — one per edge
-    paintParticles();
-    attachNodeHover();
-  }
-
-  var NET_PARTICLES_T = 0;
-  function paintParticles() {
-    var p = $("net-particles"); if (!p) return;
-    var g = NET_GRAPH;
-    // Use a time offset so particles flow smoothly
-    var now = (Date.now() % 4000) / 4000;
-    var ph = "";
-    g.edges.forEach(function (e, i) {
-      var a = g.nodes[e.from], b = g.nodes[e.to];
-      if (!a || !b) return;
-      var t = ((now + (i * 0.13)) % 1); // staggered along the line
-      var x = a.x + (b.x - a.x) * t;
-      var y = a.y + (b.y - a.y) * t;
-      ph += '<circle class="np-particle" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2"/>';
-    });
-    p.innerHTML = ph;
-  }
-
-  // Touch-vs-mouse distinction: a mouse click is preceded by mouseenter on the same node.
-  // A touch tap fires click without any mouseenter (or the enter + click happen too close together).
-  var LAST_HOVER_ADDR = null;
-  var MOBILE_TAPPED = null; // addr of the node currently showing a tap-triggered tooltip
-
-  function attachNodeHover() {
-    var nodes = document.querySelectorAll('.nn-group');
-    nodes.forEach(function (el) {
-      el.onmouseenter = function () {
-        LAST_HOVER_ADDR = el.getAttribute('data-addr');
-        showNodeTip(LAST_HOVER_ADDR);
-      };
-      el.onmouseleave = function () {
-        // On touch devices mouseleave can fire right after tap — only hide if no mobile tap is active
-        if (!MOBILE_TAPPED) {
-          LAST_HOVER_ADDR = null;
-          hideNodeTip();
-        }
-      };
-      el.onclick = function (ev) {
-        var addr = el.getAttribute('data-addr');
-        if (!addr) return;
-        // If we hovered this node first (mouse user), click opens Lora directly
-        if (LAST_HOVER_ADDR === addr && !MOBILE_TAPPED) {
-          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
-          return;
-        }
-        // Otherwise it's a touch tap
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (MOBILE_TAPPED === addr) {
-          // Second tap on the same node → open Lora
-          window.open("https://lora.algokit.io/mainnet/account/" + addr, "_blank");
-          MOBILE_TAPPED = null;
-          hideNodeTip();
-        } else {
-          // First tap → show tooltip (including a Tap-again hint)
-          MOBILE_TAPPED = addr;
-          showNodeTip(addr, true);
-        }
-      };
-    });
-  }
-  // Tap/click outside any node closes the mobile tooltip
-  document.addEventListener('click', function (ev) {
-    if (!MOBILE_TAPPED) return;
-    var inside = ev.target && (ev.target.closest && ev.target.closest('.nn-group'));
-    if (!inside) {
-      MOBILE_TAPPED = null;
-      hideNodeTip();
-    }
-  }, true);
-
-  function showNodeTip(addr, isMobileTap) {
-    var n = NET_GRAPH.nodes[addr]; if (!n) return;
-    var tip = $("net-tooltip"); if (!tip) return;
-    // details for this node
-    var refersCount = n.refs;
-    var refsPaid = n.paid;
-    var refsInHold = n.inHold;
-    var invitedBy = null;
-    REFS.forEach(function (r) { if (r.referred === addr) invitedBy = r.referrer; });
-    var statusLabel = n.status === "paid" ? "PAID ✓"
-                    : n.status === "qual" ? "HOLDING"
-                    : n.status === "wait" ? "QUALIFIED · PENDING BATCH"
-                    : n.status === "low"  ? "BELOW 1M — CLOCK STOPPED"
-                    : n.status === "half" ? "PARTIALLY PAID"
-                    : "REFERRER · NO REWARDS YET";
-    var rows = [];
-    rows.push({ k: "Status", v: statusLabel });
-    if (refersCount > 0) {
-      var cap = R.max_per_referrer || 10;
-      if (refersCount > cap) {
-        rows.push({ k: "Referrals made", v: refersCount + " (cap " + cap + ")" });
-        rows.push({ k: "Eligible for payout", v: cap + " / " + cap + " ✓ cap reached" });
-      } else {
-        rows.push({ k: "Referrals made", v: refersCount + " / " + cap });
-      }
-    }
-    if (refsInHold > 0) {
-      var capInHold = Math.min(refsInHold, (R.max_per_referrer || 10));
-      rows.push({ k: "In hold", v: capInHold + (refsInHold > capInHold ? " (of " + refsInHold + ")" : "") });
-    }
-    if (refsPaid > 0) rows.push({ k: "Paid out", v: refsPaid });
-    if (invitedBy) rows.push({ k: "Invited by", v: short(invitedBy) });
-    var w = 240;
-    // Extra line for mobile tap hint
-    var hintH = isMobileTap ? 22 : 0;
-    var h = 36 + rows.length * 16 + hintH + 6;
-    var tx = n.x + 20, ty = n.y - (h + 10);
-    if (tx + w > NET_W) tx = n.x - w - 20;
-    if (ty < 10) ty = n.y + 20;
-    var html = '<rect class="nt-bg" x="' + tx + '" y="' + ty + '" width="' + w + '" height="' + h + '" rx="10"/>';
-    html += '<text class="nt-title" x="' + (tx + 12) + '" y="' + (ty + 18) + '">' + short(addr) + '</text>';
-    rows.forEach(function (r, i) {
-      html += '<text class="nt-row" x="' + (tx + 12) + '" y="' + (ty + 36 + i * 16) + '">' + r.k + '</text>';
-      html += '<text class="nt-val" x="' + (tx + w - 12) + '" y="' + (ty + 36 + i * 16) + '" text-anchor="end">' + r.v + '</text>';
-    });
-    if (isMobileTap) {
-      var hy = ty + 36 + rows.length * 16 + 10;
-      html += '<line x1="' + (tx + 10) + '" y1="' + (hy - 6) + '" x2="' + (tx + w - 10) + '" y2="' + (hy - 6) + '" stroke="rgba(63,224,208,.25)" stroke-width="0.8"/>';
-      html += '<text class="nt-cta" x="' + (tx + w/2) + '" y="' + (hy + 6) + '" text-anchor="middle">Tap again to open on Lora  ↗</text>';
-    }
-    tip.innerHTML = html;
-    tip.style.display = "";
-  }
-  function hideNodeTip() { var tip = $("net-tooltip"); if (tip) tip.style.display = "none"; }
-
-  function startNetAnim() {
-    var SIM_FRAMES_PER_RENDER = 2;
-    function loop() {
-      NET_GRAPH.anim = requestAnimationFrame(loop);
-      var alive = false;
-      for (var i = 0; i < SIM_FRAMES_PER_RENDER; i++) alive = simulateStep() || alive;
-      paintNetwork();
-      if (!alive) NET_GRAPH.settled++;
-      if (NET_GRAPH.settled > 30) {
-        // settled — render once more with particles only
-        cancelAnimationFrame(NET_GRAPH.anim);
-        NET_GRAPH.anim = null;
-        startParticleOnlyAnim();
-      }
-    }
-    loop();
-  }
-
-  function startParticleOnlyAnim() {
-    function loop() {
-      NET_GRAPH.anim = requestAnimationFrame(loop);
-      paintParticles();
-    }
-    loop();
-  }
-
-  /* replay FALQBIT transfers to find, for each referred account, the moment its balance
-     last rose to >= min and stayed there — that moment + hold_days is the payout time */
-  function accountState(addr) {
-    var min = R.min_referred * MICRO;
-    return Promise.all([
-      // use the indexer's /v2/accounts/{addr} endpoint and find our asset in the assets array
-      // (the /assets/{id} sub-endpoint isn't universally supported on indexer)
-      fetchJSON(IDX + "/v2/accounts/" + addr).catch(function () { return null; }),
-      pageAll(IDX + "/v2/accounts/" + addr + "/transactions?tx-type=axfer&asset-id=" + NET.asset_id + "&limit=500", 1000)
-    ]).then(function (res) {
-      var acct = res[0] && res[0].account ? res[0].account : null;
-      var assets = acct && acct.assets ? acct.assets : [];
-      var holding = null;
-      for (var i = 0; i < assets.length; i++) {
-        if (assets[i]["asset-id"] === NET.asset_id) { holding = assets[i]; break; }
-      }
-      var cur = holding ? Number(holding.amount) : 0;
-      var txs = (res[1] || []).slice();
-      txs.sort(function (a, b) { return b["round-time"] - a["round-time"]; }); // newest first
-      var bal = cur, qualStart = null;
-      if (bal >= min) qualStart = 0; // provisional: refined below
-      var tNow = Math.floor(Date.now() / 1000);
-      var lastOk = bal >= min ? tNow : null;
-      // walk backwards; find earliest time from which balance stayed >= min until now
-      for (var i = 0; i < txs.length; i++) {
-        var t = txs[i], a = t["asset-transfer-transaction"];
-        if (!a) continue;
-        var delta = 0;
-        if (a.receiver === addr) delta += a.amount;
-        if (t.sender === addr) delta -= a.amount + (a["close-amount"] || 0);
-        ((t["inner-txns"]) || []).forEach(function (it) {
-          var ia = it["asset-transfer-transaction"]; if (!ia || ia["asset-id"] !== NET.asset_id) return;
-          if (ia.receiver === addr) delta += ia.amount;
-          if (it.sender === addr) delta -= ia.amount + (ia["close-amount"] || 0);
-        });
-        var before = bal - delta;
-        if (bal >= min && before < min) { lastOk = t["round-time"]; bal = before; break; }
-        bal = before;
-        if (bal < min && lastOk !== null) break;
-      }
-      var belowNow = cur < min;
-      // if balance never dipped below min in recorded history, use the oldest known tx
-      // as the start of the hold — it means the wallet has been holding 1M+ the whole time
-      if (!belowNow && lastOk === tNow && txs.length > 0) {
-        lastOk = txs[txs.length - 1]["round-time"]; // txs is newest-first → last is oldest
-      }
-      // fallback: no axfer txs found for this asset — use account's very first transaction
-      if (!belowNow && lastOk === tNow) {
-        return fetchJSON(IDX + "/v2/accounts/" + addr + "/transactions?limit=1&order=asc").then(function (j) {
-          var first = (j && j.transactions && j.transactions[0]) ? j.transactions[0]["round-time"] : null;
-          return { bal: cur / MICRO, qualStart: first, below: false };
-        }).catch(function () {
-          return { bal: cur / MICRO, qualStart: null, below: false };
-        });
-      }
-      return { bal: cur / MICRO, qualStart: belowNow ? null : lastOk, below: belowNow };
-    }).catch(function () {
-      // DEFENSIVE: if we can't verify, don't silently drop — assume in-progress (not failed)
-      return { bal: null, qualStart: null, below: false, unverified: true };
-    });
-  }
-
-  function loadStates() {
-    // skip states for referrals where BOTH sides are already paid — nothing left to check
-    var pending = REFS.filter(function (r) { return !(PAID_REFERRER[r.referred] && PAID_REFERRED[r.referred]); });
-    var chunks = [];
-    for (var i = 0; i < pending.length; i += 4) chunks.push(pending.slice(i, i + 4));
-    var chain = Promise.resolve();
-    chunks.forEach(function (ck) {
-      chain = chain.then(function () {
-        return Promise.all(ck.map(function (r) {
-          return accountState(r.referred).then(function (st) { STATES[r.referred] = st; });
-        }));
-      });
-    });
-    return chain;
-  }
-
-  function renderStats() {
-    // total invited = unique referrals recorded on-chain (via ?ref= in unlocks)
-    var invited = REFS.length;
-    // a spot is used the moment a referral is recorded on-chain (friend unlocked via ?ref link)
-    var left = Math.max(0, R.spots - invited);
-    var spotsUsed = {};
-    Object.keys(PAID_REFERRER).forEach(function (k) { spotsUsed[k] = 1; });
-    Object.keys(PAID_REFERRED).forEach(function (k) { spotsUsed[k] = 1; });
-    var paidN = Object.keys(spotsUsed).length;
-    var paidAmt = Object.keys(PAID_REFERRER).length * REWARD_R + Object.keys(PAID_REFERRED).length * REWARD_F;
-    // total transfers actually signed and sent: one to the referrer + one to the friend per completed referral
-    var payments = Object.keys(PAID_REFERRER).length + Object.keys(PAID_REFERRED).length;
-    // qualifying now = referrals whose friend is above 1M but hasn't yet completed the hold period
-    var qualifying = 0;
-    REFS.forEach(function (r) {
-      if (PAID_REFERRER[r.referred] || PAID_REFERRED[r.referred]) return;
-      var st = STATES[r.referred];
-      if (!st || st.below || st.qualStart === null) return;
-      qualifying++;
-    });
-    $("s-spots").textContent = fmt(left);
-    $("s-spots-sub").textContent = "of " + fmt(R.spots) + " total";
-    $("s-invited").textContent = fmt(invited);
-    // break the invited total down so the strip reconciles: in hold + paid + dropped = invited
-    var dropped = Math.max(0, invited - qualifying - paidN);
-    $("s-invited-sub").textContent = invited === 0
-      ? "wallets invited via a link"
-      : fmt(qualifying) + " in hold · " + fmt(paidN) + " paid · " + fmt(dropped) + " dropped";
-    $("s-qual").textContent = fmt(qualifying);
-    $("s-paid").textContent = fmt(paidAmt);
-    $("s-paid-amt").textContent = payments === 0
-      ? "no payouts yet"
-      : fmt(payments) + " payment" + (payments === 1 ? "" : "s") + " · " + fmt(paidN) + " referral" + (paidN === 1 ? "" : "s") + " completed";
-    $("p-spots-lock").textContent = fmt(left) + " of " + fmt(R.spots) + " spots remaining";
-  }
-
-  function statusOf(r) {
-    // a referral is fully "paid" only when both sides have been settled
-    if (PAID_REFERRER[r.referred] && PAID_REFERRED[r.referred]) return { k: "paid", label: "paid (both sides)", pct: 100 };
-    if (PAID_REFERRER[r.referred] || PAID_REFERRED[r.referred]) return { k: "half", label: "partially paid", pct: 100 };
-    var st = STATES[r.referred];
-    if (!st) return { k: "wait", label: "checking…", pct: 0 };
-    if (st.bal === null) return { k: "wait", label: "checking…", pct: 0 };
-    if (st.below) {
-      var curLabel = st.bal === 0 ? "sold all" : "now holds " + fmt(st.bal) + " FALQBIT";
-      return { k: "low", label: "below 1M — " + curLabel + " · clock stopped", pct: 0 };
-    }
-    if (st.qualStart === null) {
-      var curLabel2 = st.bal === 0 ? "sold all" : "now holds " + fmt(st.bal) + " FALQBIT";
-      return { k: "low", label: "below 1M — " + curLabel2 + " · clock stopped", pct: 0 };
-    }
-    var now = Math.floor(Date.now() / 1000);
-    var held = now - st.qualStart, need = R.hold_days * 86400;
-    if (held >= need) return { k: "wait", label: "qualified — pending next payout batch", pct: 100 };
-    var days = Math.floor(held / 86400);
-    return { k: "qual", label: "holding 1M+", pct: Math.round(held / need * 100), days: days, left: need - held, until: (st.qualStart + need) * 1000 };
-  }
-
-  var LIVE = [];
-  function ringHtml(cls, pct, label) {
-    return '<span class="ring ' + cls + '" style="--off:' + (100 - pct) + '"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17" pathLength="100"/><circle class="fg" cx="20" cy="20" r="17" pathLength="100"/></svg><b>' + label + '</b></span>';
-  }
-
-  /* ---- pagination for the activity list ---- */
-  var PAGE = 1, PER_PAGE = 25;
-  function renderPager(total, pages) {
-    var el = document.getElementById("act-pager");
-    if (!el) return;
-    if (pages <= 1) { el.hidden = true; el.innerHTML = ""; return; }
-    el.hidden = false;
-    var from = (PAGE - 1) * PER_PAGE + 1, to = Math.min(PAGE * PER_PAGE, total);
-    el.innerHTML = '<button type="button" id="pg-prev"' + (PAGE === 1 ? " disabled" : "") + '>\u2190 Previous</button>'
-      + '<span class="pinfo">' + from + '\u2013' + to + ' of ' + total + ' \u00b7 page ' + PAGE + '/' + pages + '</span>'
-      + '<button type="button" id="pg-next"' + (PAGE === pages ? " disabled" : "") + '>Next \u2192</button>';
-    var p = document.getElementById("pg-prev"), n = document.getElementById("pg-next");
-    if (p) p.onclick = function () { if (PAGE > 1) { PAGE--; renderActivity(); jumpToList(); } };
-    if (n) n.onclick = function () { PAGE++; renderActivity(); jumpToList(); };
-  }
-  function jumpToList() {
-    var l = document.getElementById("act-list");
-    if (l && l.scrollIntoView) { try { l.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { l.scrollIntoView(); } }
-  }
-  var LORA = "https://lora.algokit.io/mainnet";
-  function acctLink(a, cls) { return '<a class="' + (cls || "raddr") + '" href="' + LORA + '/account/' + a + '" target="_blank" rel="noopener" title="' + a + '">' + short(a) + '</a>'; }
-  function renderActivity() {
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function short(a) { return a.slice(0, 5) + "…" + a.slice(-5); }
+  function day(t) { return new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); }
+  function acctLink(a, cls) { return '<a class="' + (cls || "raddr") + '" href="' + LORA + "/account/" + a + '" target="_blank" rel="noopener" title="' + a + '">' + short(a) + "</a>"; }
+  function getJSON(u) { return fetch(u + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
+  function stamp(iso) { var m = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60000)); $("snapshot-stamp").textContent = "Balances updated " + (m < 1 ? "just now" : m < 120 ? m + " min ago" : Math.floor(m / 60) + " h ago") + "."; }
+  function failed(e) { console.error(e); $("loading").textContent = "The on-chain record couldn't be loaded. Please try again in a few minutes."; }
+  function paged(rows) {
     $("loading").style.display = "none";
-    var list = $("act-list");
-    if (!REFS.length) {
-      var now = Date.now(), started = now >= Date.parse(R.start);
-      list.innerHTML = '<li><span class="muted">' + (started ? "No invites recorded yet — share your link!" : "The program hasn't started yet. Get your link ready below.") + "</span></li>";
-      return;
-    }
-    LIVE = [];
-    var rows = REFS.slice().sort(function (a, b) { return b.t - a.t; }).map(function (r, i) {
-      var s = statusOf(r);
-      var ring, sub;
-      if (s.k === "paid") { ring = ringHtml("done", 100, "✓"); sub = '<div class="rsub paid">both sides paid · +' + fmt(REWARD_R + REWARD_F) + "</div>"; }
-      else if (s.k === "half") { ring = ringHtml("done", 50, "½"); sub = '<div class="rsub paid">one side paid — other coming shortly</div>'; }
-      else if (s.k === "qual") {
-        ring = ringHtml("live", s.pct, s.days + "/" + R.hold_days);
-        sub = '<div class="rsub qual"><span class="livedot"></span>holding 1M+ · <span class="tick" id="live-' + i + '">…</span> to payout</div>';
-        LIVE.push({ id: "live-" + i, until: s.until });
-      }
-      else if (s.k === "low") { ring = ringHtml("low", 8, "!"); sub = '<div class="rsub low">' + s.label + "</div>"; }
-      else { ring = ringHtml("waitp", 100, "✓"); sub = '<div class="rsub wait">' + s.label + "</div>"; }
-      return "<li>" + ring + '<span class="rinfo">' + acctLink(r.referred) + ' <span class="muted" style="font-size:11px">← invited by ' + acctLink(r.referrer, "rref") + "</span>" + sub + "</span></li>";
-    });
-    var pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
-    if (PAGE > pages) PAGE = pages;
-    var fromIdx = (PAGE - 1) * PER_PAGE;
-    list.innerHTML = rows.slice(fromIdx, fromIdx + PER_PAGE).join("");
-    renderPager(rows.length, pages);
-    if (LIVE.length && !renderActivity._t) {
-      renderActivity._t = setInterval(function () {
-        LIVE.forEach(function (l) { var el = $(l.id); if (el) el.textContent = fmtCd(l.until - Date.now()); });
-      }, 1000);
-    }
+    var pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)); PAGE = Math.min(PAGE, pages);
+    $("act-list").innerHTML = rows.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE).join("");
+    var p = $("act-pager"); p.hidden = pages < 2; if (p.hidden) return;
+    p.innerHTML = '<button type="button"' + (PAGE === 1 ? " disabled" : "") + '>← Previous</button><span class="pinfo">Page ' + PAGE + " of " + pages + '</span><button type="button"' + (PAGE === pages ? " disabled" : "") + ">Next →</button>";
+    var b = p.querySelectorAll("button"), go = function (d) { PAGE += d; paged(rows); $("act-list").scrollIntoView({ block: "start" }); };
+    b[0].onclick = function () { go(-1); }; b[1].onclick = function () { go(1); };
+  }
+  // payouts sent without the program note: listed in falqbit-config.json so they still show as paid
+  function applyManual(air) {
+    var x = (CFG.airdrop && CFG.airdrop.paid_without_note) || {};
+    air.buys.forEach(function (b) { if (!b.paid && x[b.addr]) { b.paid = true; b.paid_amount = x[b.addr] * 1e6; } });
+    return air;
   }
 
-  function renderBoard() {
-    // leaderboard aggregates REFERRER wins — count total invited, paid, qualified (hold complete), and in-hold ones
-    var agg = {};
-    REFS.forEach(function (r) {
-      if (!agg[r.referrer]) agg[r.referrer] = { invited: 0, q: 0, paid: 0, inHold: 0 };
-      agg[r.referrer].invited++;
-      if (PAID_REFERRER[r.referred]) { agg[r.referrer].paid++; agg[r.referrer].q++; return; }
-      var s = statusOf(r);
-      if (s.k === "wait" && s.pct === 100) agg[r.referrer].q++;
-      else if (s.k === "qual") agg[r.referrer].inHold++;
-    });
-    var rows = Object.keys(agg).map(function (a) { return { a: a, invited: agg[a].invited, q: agg[a].q, paid: agg[a].paid, inHold: agg[a].inHold }; })
-      .sort(function (x, y) { return y.paid - x.paid || y.invited - x.invited || y.inHold - x.inHold; });
-    var tbl = $("board");
-    // Clear any existing dynamic rows (prevents duplication on re-renders) — keep <thead> and the empty-state row
-    var dynamic = tbl.querySelectorAll("tr:not(#board-empty):not(:has(th))");
-    dynamic.forEach(function (tr) {
-      // only remove rows that don't contain <th> (header row)
-      if (!tr.querySelector("th")) tr.remove();
-    });
-    var empty = $("board-empty");
-    if (!rows.length) {
-      // Show the empty state (re-create if removed)
-      if (!empty) {
-        var er = document.createElement("tr");
-        er.id = "board-empty";
-        er.innerHTML = '<td colspan="6" class="muted">No referrals yet — be the first.</td>';
-        tbl.appendChild(er);
-      }
-      return;
-    }
-    if (empty) empty.remove();
-    rows.forEach(function (r, i) {
-      var tr = document.createElement("tr");
-      var status;
-      if (r.paid >= R.max_per_referrer) status = '<span class="badge low">cap reached</span>';
-      else if (r.q > r.paid) status = '<span class="badge wait">waiting payout</span>';
-      else if (r.paid > 0) status = '<span class="badge paid">paid</span>';
-      else if (r.inHold > 0) status = '<span class="badge qual">' + r.inHold + ' in hold</span>';
-      else status = '<span class="badge low">no activity</span>';
-      tr.innerHTML = '<td class="pos">' + (i + 1) + "</td><td>" + short(r.a) + "</td><td>" + r.invited + "</td><td>" + r.inHold + '</td><td class="amt">' + fmt(Math.min(r.paid, R.max_per_referrer) * REWARD_R) + "</td><td>" + status + "</td>";
-      tbl.appendChild(tr);
-    });
+  /* ---- The Network: every holder, every on-chain invite ---- */
+  var NW = null;
+  function nwAmt(m) {
+    if (m >= 1e12) return (m / 1e12).toFixed(m >= 1e14 ? 0 : 2) + "M";
+    if (m >= 1e9) return (m / 1e9).toFixed(0) + "K";
+    return fmt(m / 1e6);
   }
-
-  /* ---- Connect Pera (auto-fill both inputs) ---- */
-  // uses falqbit.js module API via a dynamic import, keeps this IIFE free of ESM
-  var CONNECTED = null;
-  function setConnected(addr) {
-    CONNECTED = addr;
-    var btn = $("ref-connect");
-    if (addr) {
-      btn.textContent = "✓ " + short(addr);
-      btn.classList.add("connected");
-      // auto-fill the inputs if empty
-      if (!$("gen-in").value) { $("gen-in").value = addr; generate(); }
-      if (!$("audit-in").value) { $("audit-in").value = addr; }
-    } else {
-      btn.textContent = "🔗 Connect Pera";
-      btn.classList.remove("connected");
-    }
+  function nwHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function renderNetwork(snap) {
+    getJSON("./airdrop-snapshot.json").then(applyManual).catch(function () { return null; }).then(function (air) { nwDraw(snap, air); });
   }
-  $("ref-connect").addEventListener("click", function () {
-    if (CONNECTED) {
-      // click when connected = disconnect
-      try { window.__FQ_PERA && window.__FQ_PERA.disconnect(); } catch (e) {}
-      setConnected(null);
-      return;
-    }
-    // import the module lazily and connect
-    import("./falqbit.js").then(function (m) {
-      var c = m.client("mainnet");
-      window.__FQ_PERA = c.pera;
-      return c.connect().then(function (accounts) {
-        if (accounts && accounts.length) {
-          setConnected(accounts[0]);
-          try { c.pera.connector && c.pera.connector.on("disconnect", function () { setConnected(null); }); } catch (e) {}
-        }
-      });
-    }).catch(function (e) {
-      if (e && e.data && e.data.type === "CONNECT_MODAL_CLOSED") return;
-      console.error("Pera connect:", e);
+  function nwDraw(snap, air) {
+    var MIN = 1e12, N = {}, bal = {}, internal = {};
+    (snap.all_holders || []).forEach(function (h) { if (h.type === "community") bal[h.address] = h.amount; else internal[h.address] = 1; });
+    function node(a) { return N[a] || (N[a] = { a: a, bal: bal[a] || 0, kids: [], by: null, paid: 0 }); }
+    Object.keys(bal).forEach(node);
+    var edges = (snap.refs || []).filter(function (r) { return !internal[r.referrer] && !internal[r.referred]; });
+    edges.forEach(function (r) { node(r.referrer).kids.push(r.referred); node(r.referred).by = r.referrer; });
+    var paid = 0;
+    [snap.paid_referrer, snap.paid_referred].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) { var p = m[k]; paid += p.amount * 1e6; if (N[p.to]) N[p.to].paid += p.amount * 1e6; });
     });
-  });
-  // try silent reconnect on page load
-  setTimeout(function () {
-    import("./falqbit.js").then(function (m) {
-      var c = m.client("mainnet");
-      window.__FQ_PERA = c.pera;
-      return c.reconnect().then(function (accounts) {
-        if (accounts && accounts.length) setConnected(accounts[0]);
-      });
-    }).catch(function () {});
-  }, 400);
-
-  /* ---- link generator ---- */
-  $("gen-btn").addEventListener("click", generate);
-  $("gen-in").addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
-  function generate() {
-    var out = $("gen-out");
-    var a = ($("gen-in").value || "").trim().toUpperCase();
-    if (!/^[A-Z2-7]{58}$/.test(a)) { out.style.display = "block"; out.innerHTML = '<span class="st bad">That doesn\'t look like a valid Algorand address (58 characters).</span>'; return; }
-    if (EXCLUDED[a]) { out.style.display = "block"; out.innerHTML = '<span class="st bad">Project wallets can\'t join the referral program.</span>'; return; }
-    var link = "https://falqbit.github.io/unlock.html?ref=" + a;
-    out.style.display = "block";
-    out.innerHTML = link + ' <button class="btn ghost" style="padding:6px 12px;font-size:12px;margin-left:6px" id="copy-btn" type="button">Copy</button><span class="st" id="gen-st"><span class="spin"></span>checking eligibility on-chain…</span>';
-    $("copy-btn").onclick = function () {
-      try { navigator.clipboard.writeText(link).then(function () { $("copy-btn").textContent = "Copied!"; setTimeout(function () { $("copy-btn").textContent = "Copy"; }, 1600); }); } catch (e) {}
+    edges.forEach(function (r) {
+      var s = (snap.states || {})[r.referred], n = N[r.referred];
+      if (s && s.qualStart && !s.below) n.since = s.qualStart;
+    });
+    ((air && air.buys) || []).forEach(function (b) {
+      if (b.paid) { paid += b.paid_amount; if (N[b.addr]) N[b.addr].paid += b.paid_amount; }
+    });
+    var list = Object.keys(N).map(function (k) { return N[k]; });
+    list.forEach(function (n) {
+      n.k = n.bal >= MIN ? "strong" : n.bal > 0 ? "small" : "gone";
+      n.r = n.bal > 0 ? Math.max(4, Math.min(21, 4 + 2.6 * Math.log(1 + n.bal / MIN) / Math.LN2)) : 4.5;
+      if (n.kids.length > 1) n.r = Math.max(n.r, 9);
+    });
+    list.slice().sort(function (x, y) { return y.bal - x.bal; }).forEach(function (n, i) { n.rank = n.bal ? i + 1 : 0; });
+    var c = { all: list.length, strong: 0, small: 0, gone: 0 };
+    list.forEach(function (n) { c[n.k]++; });
+    $("nw-holders").textContent = fmt(c.strong + c.small);
+    $("nw-strong").textContent = fmt(c.strong);
+    $("nw-invites").textContent = fmt(edges.length);
+    $("nw-stayed").innerHTML = fmt(edges.filter(function (r) { return N[r.referred].k === "strong"; }).length) + " <small>of " + fmt(edges.length) + "</small>";
+    $("nw-paid").textContent = air ? nwAmt(paid) : "—";
+    document.querySelectorAll("#nw-filters button").forEach(function (b) {
+      b.querySelector("b").textContent = c[b.dataset.f];
+      b.onclick = function () { nwFilter(b.dataset.f); };
+    });
+    NW = { N: N, list: list, edges: edges, filter: "all", pick: null };
+    nwLayout();
+    $("nw-search").onsubmit = function (e) {
+      e.preventDefault();
+      var q = $("nw-q").value.trim().toUpperCase(); if (!q) return;
+      var hit = N[q] ? [N[q]] : q.length >= 4 ? list.filter(function (n) { return n.a.indexOf(q) === 0 || n.a.slice(-q.length) === q; }) : [];
+      if (hit.length === 1) { nwPick(hit[0].a); return; }
+      nwPick(null);
+      $("nw-msg").textContent = hit.length ? hit.length + " wallets match. Add more characters." : "No holder or invited wallet matches that address.";
     };
-    var min = R.min_referrer * MICRO;
-    accountState(a).then(function (st) {
-      var el = $("gen-st"); if (!el) return;
-      if (st.bal === null) { el.className = "st warn"; el.textContent = "Couldn't check your balance right now — the link still works."; return; }
-      if (st.bal * MICRO < min) { el.className = "st warn"; el.textContent = "You hold " + fmt(st.bal) + " FALQBIT — you need 1,000,000+ held for " + R.hold_days + " days for your referrals to pay out."; return; }
-      var now = Math.floor(Date.now() / 1000);
-      var heldDays = st.qualStart ? Math.floor((now - st.qualStart) / 86400) : 0;
-      if (heldDays >= R.hold_days) { el.className = "st ok"; el.textContent = "Eligible ✓ — 1M+ held for " + heldDays + " days. Share away!"; }
-      else { el.className = "st warn"; el.textContent = "You hold 1M+ but for " + heldDays + " day" + (heldDays === 1 ? "" : "s") + " so far — " + (R.hold_days - heldDays) + " more to go. The link already works; payouts need the " + R.hold_days + " days."; }
-    });
+    var narrow = innerWidth < 640;
+    addEventListener("resize", function () { if ((innerWidth < 640) !== narrow) { narrow = !narrow; nwLayout(); } });
   }
-
-  /* ---- auditor: paste any address, show everything ---- */
-  $("audit-btn").addEventListener("click", audit);
-  $("audit-in").addEventListener("keydown", function (e) { if (e.key === "Enter") audit(); });
-  function audit() {
-    var out = $("audit-out");
-    var a = ($("audit-in").value || "").trim().toUpperCase();
-    out.style.display = "block";
-    if (!/^[A-Z2-7]{58}$/.test(a)) { out.innerHTML = '<div class="aud"><span style="color:var(--red);font-size:13px">That doesn\'t look like a valid Algorand address (58 characters).</span></div>'; return; }
-    out.innerHTML = '<div class="aud"><span style="color:var(--muted);font-size:13px"><span class="spin"></span>Reading the chain for ' + short(a) + '…</span></div>';
-
-    // wait for load() to have populated REFS / PAID_REFERRER / PAID_REFERRED before rendering
-    function run() {
-      if (!REFS) return setTimeout(run, 300);
-      // 1. role detection
-      var asReferrer = REFS.filter(function (r) { return r.referrer === a; });
-      var asReferred = REFS.filter(function (r) { return r.referred === a; });
-      var isProject = !!EXCLUDED[a];
-      var roles = [];
-      if (isProject) roles.push('<span class="pill cap">project wallet</span>');
-      if (asReferrer.length) roles.push('<span class="pill r">referrer (' + asReferrer.length + ')</span>');
-      if (asReferred.length) roles.push('<span class="pill f">friend (1)</span>');
-      if (!roles.length) roles.push('<span class="pill no">no activity yet</span>');
-
-      // 2. aggregate counts and prepare live countdowns for each friend still in the hold period
-      var pR = 0, pF = 0, qR = 0;  // paid-as-referrer, paid-as-friend, qualifying-not-yet-paid
-      var rows = [];
-      var liveTimers = []; // ids + deadlines to tick every second
-      asReferrer.forEach(function (r, idx) {
-        var paidR = !!PAID_REFERRER[r.referred];
-        var paidF = !!PAID_REFERRED[r.referred];
-        if (paidR) pR++;
-        if (paidF) pF++;
-        var st = STATES[r.referred];
-        var status;
-        if (paidR && paidF) status = '<span class="pill r">both sides paid</span>';
-        else if (paidR || paidF) status = '<span class="pill f">partially paid · other side coming shortly</span>';
-        else if (!st) status = '<span class="pill">checking…</span>';
-        else if (st.below || st.qualStart === null) status = '<span class="pill no">friend below 1M — clock stopped</span>';
-        else {
-          var held = Math.floor(Date.now() / 1000) - st.qualStart;
-          var need = R.hold_days * 86400;
-          if (held >= need) { status = '<span class="pill r">qualified ✓ — pending next payout batch</span>'; qR++; }
-          else {
-            var liveId = "aud-live-" + idx;
-            var untilMs = (st.qualStart + need) * 1000;
-            liveTimers.push({ id: liveId, until: untilMs });
-            status = '<span class="pill cap"><span class="rdot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);margin-right:5px;vertical-align:1px"></span>holding · <span class="tick" id="' + liveId + '">…</span> to payout</span>';
-          }
-        }
-        rows.push('<tr><td>' + short(r.referred) + '</td><td>' + new Date(r.t * 1000).toLocaleDateString("en-GB") + '</td><td>' + status + '</td></tr>');
+  function nwLayout() {
+    var small = innerWidth < 640, W = small ? 420 : 1000, H = small ? 640 : 600, L = NW.list, i, j;
+    L.forEach(function (n) {
+      var h = nwHash(n.a), t = (h % 6283) / 1000, q = Math.sqrt(((h >>> 13) % 1000) / 1000), out = n.by || n.kids.length ? .55 : 1;
+      n.x = W / 2 + Math.cos(t) * q * W * .45 * out; n.y = H / 2 + Math.sin(t) * q * H * .45 * out; n.vx = n.vy = 0;
+    });
+    var K = small ? 260 : 620, rest = small ? 15 : 30;
+    for (var s = 0; s < 360; s++) {
+      var heat = 1 - s / 360;
+      for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++) {
+        var a = L[i], b = L[j], dx = b.x - a.x || .01, dy = b.y - a.y || .01, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), gap = a.r + b.r + (small ? 3 : 7);
+        var f = K * heat / (d2 + 60); if (d < gap) f += (gap - d) * .3;
+        dx = dx / d * f; dy = dy / d * f; a.vx -= dx; a.vy -= dy; b.vx += dx; b.vy += dy;
+      }
+      NW.edges.forEach(function (e) {
+        var a = NW.N[e.referrer], b = NW.N[e.referred], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - rest - a.r - b.r) * .07 * (.2 + heat);
+        dx = dx / d * f; dy = dy / d * f; a.vx += dx * .5; a.vy += dy * .5; b.vx -= dx; b.vy -= dy;
       });
-
-      // 3. eligibility as referrer
-      var min = R.min_referrer * MICRO;
-      accountState(a).then(function (st) {
-        var eligLine;
-        if (st.bal === null) eligLine = '<dd class="warn">couldn\'t check balance right now</dd>';
-        else if (st.bal * MICRO < min) eligLine = '<dd class="bad">' + fmt(st.bal) + ' FALQBIT — below the 1,000,000 minimum</dd>';
-        else {
-          var days = st.qualStart ? Math.floor((Date.now() / 1000 - st.qualStart) / 86400) : 0;
-          if (days >= R.hold_days) eligLine = '<dd class="up">' + fmt(st.bal) + ' FALQBIT held ' + days + ' days — eligible ✓</dd>';
-          else eligLine = '<dd class="warn">' + fmt(st.bal) + ' FALQBIT held ' + days + 'd — needs ' + (R.hold_days - days) + 'd more</dd>';
-        }
-
-        // 4. invited-by (if this wallet is a friend)
-        var invitedByLine = asReferred.length
-          ? '<dd>' + short(asReferred[0].referrer) + ' on ' + new Date(asReferred[0].t * 1000).toLocaleDateString("en-GB") + '</dd>'
-          : '<dd class="muted">not invited (never used a ?ref link)</dd>';
-
-        // 5. friend-side status (if this wallet IS a friend) — with live countdown
-        var friendStatusLine = '<dd class="muted">—</dd>';
-        if (asReferred.length) {
-          if (PAID_REFERRED[a]) friendStatusLine = '<dd class="up">paid +' + fmt(REWARD_F) + ' FALQBIT</dd>';
-          else {
-            var frState = STATES[a];
-            if (!frState) friendStatusLine = '<dd class="muted">checking…</dd>';
-            else if (frState.below || frState.qualStart === null) friendStatusLine = '<dd class="bad">below 1M — clock stopped. Buy back to 1M+ to restart the ' + R.hold_days + '-day clock.</dd>';
-            else {
-              var fHeld = Math.floor(Date.now() / 1000) - frState.qualStart;
-              var fNeed = R.hold_days * 86400;
-              if (fHeld >= fNeed) friendStatusLine = '<dd class="up">qualified ✓ — pending next payout batch</dd>';
-              else {
-                var fUntil = (frState.qualStart + fNeed) * 1000;
-                liveTimers.push({ id: "aud-friend-live", until: fUntil });
-                friendStatusLine = '<dd class="warn">holding 1M+ · <span class="tick" id="aud-friend-live">…</span> left to payout</dd>';
-              }
-            }
-          }
-        }
-
-        var capLine = pR >= R.max_per_referrer
-          ? '<dd class="bad">' + pR + ' / ' + R.max_per_referrer + ' — cap reached, no more referrer payouts</dd>'
-          : '<dd>' + pR + ' / ' + R.max_per_referrer + ' paid — ' + (R.max_per_referrer - pR) + ' slot' + (R.max_per_referrer - pR === 1 ? '' : 's') + ' still available</dd>';
-
-        var earned = pR * REWARD_R + (PAID_REFERRED[a] ? REWARD_F : 0);
-
-        var html = '<div class="aud">';
-        html += '<div class="section"><h4>Role</h4><div style="font-size:13px">' + short(a) + ' · ' + roles.join(' ') + '</div></div>';
-        html += '<div class="section"><h4>As referrer</h4><dl class="kv">'
-             + '<dt>Eligibility</dt>' + eligLine
-             + '<dt>Cap</dt>' + capLine
-             + '<dt>Invites sent</dt><dd>' + asReferrer.length + '</dd>'
-             + '<dt>Qualifying now</dt><dd class="up">' + qR + '</dd>'
-             + '<dt>Paid (referrer side)</dt><dd class="up">' + pR + '</dd>'
-             + '</dl>';
-        if (asReferrer.length) {
-          html += '<table><tr><th>Friend</th><th>Invited on</th><th>Status</th></tr>' + rows.join('') + '</table>';
-        }
-        html += '</div>';
-        html += '<div class="section"><h4>As friend</h4><dl class="kv">'
-             + '<dt>Invited by</dt>' + invitedByLine
-             + '<dt>Friend-side status</dt>' + friendStatusLine
-             + '</dl></div>';
-        html += '<div class="section"><h4>Total earned from the program</h4>'
-             + '<div style="font-size:18px;font-weight:700;color:var(--cyan);font-family:var(--display)">' + fmt(earned) + ' FALQBIT</div>'
-             + '<div class="muted" style="font-size:12px;margin-top:4px">on-chain, verifiable on the <a href="https://lora.algokit.io/mainnet/account/' + NET.rewards + '" target="_blank" rel="noopener" style="color:var(--cyan)">Rewards wallet</a></div></div>';
-        html += '</div>';
-        out.innerHTML = html;
-
-        // start/replace the live-tick interval for this audit result
-        if (audit._tick) clearInterval(audit._tick);
-        if (liveTimers.length) {
-          var tick = function () {
-            liveTimers.forEach(function (t) {
-              var el = document.getElementById(t.id);
-              if (el) el.textContent = fmtCd(t.until - Date.now());
-            });
-          };
-          tick();
-          audit._tick = setInterval(tick, 1000);
-        }
+      L.forEach(function (n) {
+        n.vx += (W / 2 - n.x) * .006 * H / W; n.vy += (H / 2 - n.y) * .006 * W / H * (small ? 1 : .9);
+        n.vx *= .6; n.vy *= .6; var m = n.r + 8;
+        n.x = Math.max(m, Math.min(W - m, n.x + n.vx)); n.y = Math.max(m, Math.min(H - m, n.y + n.vy));
       });
     }
-    run();
+    // spread the settled layout over the whole canvas, then nudge any overlap apart
+    var ex = function (k, f) { return f.apply(null, L.map(function (n) { return n[k]; })); };
+    var x0 = ex("x", Math.min), x1 = ex("x", Math.max), y0 = ex("y", Math.min), y1 = ex("y", Math.max), pad = small ? 24 : 34;
+    L.forEach(function (n) { n.x = pad + (n.x - x0) / (x1 - x0 || 1) * (W - 2 * pad); n.y = pad + (n.y - y0) / (y1 - y0 || 1) * (H - 2 * pad); });
+    for (s = 0; s < 40; s++) {
+      for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++) {
+        var p = L[i], q = L[j], ux = q.x - p.x || .01, uy = q.y - p.y || .01, ud = Math.hypot(ux, uy), need = p.r + q.r + (small ? 4 : 8);
+        if (ud < need) { var m2 = (need - ud) / 2 / ud; p.x -= ux * m2; p.y -= uy * m2; q.x += ux * m2; q.y += uy * m2; }
+      }
+      L.forEach(function (n) { var m = n.r + 7; n.x = Math.max(m, Math.min(W - m, n.x)); n.y = Math.max(m, Math.min(H - m, n.y)); });
+    }
+    $("nw-svg").setAttribute("viewBox", "0 0 " + W + " " + H);
+    $("nw-edges").innerHTML = NW.edges.map(function (e) {
+      var a = NW.N[e.referrer], b = NW.N[e.referred];
+      return '<line data-a="' + a.a + '" data-b="' + b.a + '"' + (a.k === "strong" && b.k === "strong" ? ' class="live"' : "") + ' x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '"/>';
+    }).join("");
+    $("nw-nodes").innerHTML = L.map(function (n) {
+      return '<g class="nw-n ' + n.k + '" data-a="' + n.a + '" transform="translate(' + n.x.toFixed(1) + "," + n.y.toFixed(1) + ')"><circle class="hit" r="' + Math.max(11, n.r) + '"/><circle class="c" r="' + n.r.toFixed(1) + '"/>'
+        + '<circle class="sel" r="' + (n.r + 5).toFixed(1) + '"/>'
+        + (n.kids.length > 1 ? "<text>" + n.kids.length + "</text>" : "") + "</g>";
+    }).join("");
+    $("nw-svg").onclick = function (e) { var g = e.target.closest(".nw-n"); nwPick(g ? g.dataset.a : null); };
+    nwPaint();
   }
+  function nwFilter(f) { NW.filter = f; NW.pick = null; $("nw-card").hidden = true; $("nw-msg").textContent = ""; nwPaint(); }
+  function nwPaint() {
+    var on = null, p = NW.pick && NW.N[NW.pick], f = NW.filter;
+    if (p) { on = {}; on[p.a] = 1; p.kids.forEach(function (k) { on[k] = 1; }); for (var u = p; u.by && !on[u.by]; u = NW.N[u.by]) on[u.by] = 1; }
+    document.querySelectorAll("#nw-nodes .nw-n").forEach(function (g) {
+      var n = NW.N[g.dataset.a], show = on ? on[n.a] : f === "all" || n.k === f;
+      g.classList.toggle("nw-dim", !show); g.classList.toggle("picked", !!p && n === p);
+    });
+    document.querySelectorAll("#nw-edges line").forEach(function (l) {
+      var hot = on && on[l.dataset.a] && on[l.dataset.b];
+      l.classList.toggle("hot", !!hot); l.classList.toggle("nw-dim", on ? !hot : f !== "all");
+    });
+    document.querySelectorAll("#nw-filters button").forEach(function (b) { b.setAttribute("aria-pressed", String(!p && b.dataset.f === f)); });
+  }
+  function nwPick(a) {
+    NW.pick = a; NW.filter = "all"; $("nw-msg").textContent = "";
+    var card = $("nw-card"); card.hidden = !a; nwPaint(); if (!a) return;
+    var n = NW.N[a], row = function (k, v) { return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"; }, h = "";
+    h += row("Status", n.k === "strong" ? "Holding 1M+" : n.k === "small" ? "Holding under 1M" : "No longer holding");
+    if (n.bal) h += row("Balance", nwAmt(n.bal) + " FALQBIT") + row("Rank", "#" + n.rank);
+    if (n.since && n.k === "strong") h += row("1M+ since", new Date(n.since * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) + " · " + Math.floor((Date.now() / 1000 - n.since) / 86400) + "d");
+    if (n.by) h += row("Invited by", '<button type="button" data-go="' + n.by + '">' + short(n.by) + "</button>");
+    if (n.kids.length) h += row("Invited", n.kids.length + " · " + n.kids.filter(function (k) { return NW.N[k].k === "strong"; }).length + " still 1M+");
+    if (n.paid) h += row("Rewards received", nwAmt(n.paid));
+    card.innerHTML = '<button type="button" class="x" aria-label="Close wallet details">×</button><h3>' + short(a) + "</h3><dl>" + h + '</dl><a class="lora" target="_blank" rel="noopener" href="https://lora.algokit.io/mainnet/account/' + a + '">View on Lora</a>';
+    card.querySelector(".x").onclick = function () { nwPick(null); };
+    var go = card.querySelector("[data-go]"); if (go) go.onclick = function () { nwPick(go.dataset.go); };
+  }
+
+  function row(cls, name, side, sub) { return '<li><i class="st ' + cls + '" aria-hidden="true"></i><span class="rinfo">' + name + '<div class="rsub">' + sub + "</div></span>" + (side || "") + "</li>"; }
+  function renderRecord(snap) {
+    var pr = snap.paid_referrer || {}, pf = snap.paid_referred || {}, by = {};
+    paged(snap.refs.slice().sort(function (a, b) { return b.t - a.t; }).map(function (r) {
+      var n = (pr[r.referred] ? 1 : 0) + (pf[r.referred] ? 1 : 0), st = r.state || {}, held = st.qualStart && !st.below;
+      return row(n ? "paid" : "none", acctLink(r.referred) + ' <span class="muted">invited by ' + acctLink(r.referrer, "rref") + " · " + day(r.t) + "</span>", "",
+        (n === 2 ? "Both sides paid" : n ? "One side paid" : "Not paid") + (held ? " · still holds 1M+" : " · holds under 1M"));
+    }));
+    snap.refs.forEach(function (r) {
+      var x = by[r.referrer] || (by[r.referrer] = { a: r.referrer, n: 0, s: 0, p: 0 }), st = r.state || {};
+      x.n++; if (st.qualStart && !st.below) x.s++; if (pr[r.referred]) x.p += pr[r.referred].amount;
+    });
+    $("board").tBodies[0].innerHTML = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n || b.s - a.s; }).map(function (x, i) {
+      return '<tr><td class="pos">' + (i + 1) + "</td><td>" + acctLink(x.a) + "</td><td>" + x.n + "</td><td>" + x.s + '</td><td class="amt">' + fmt(x.p) + "</td></tr>";
+    }).join("");
+  }
+  getJSON("./falqbit-config.json").then(function (c) { CFG = c; return getJSON("./referrals-snapshot.json"); }).then(function (snap) {
+    stamp(snap.updated_at); renderRecord(snap); renderNetwork(snap);
+  }).catch(failed);
 })();
 </script>
 </body>

@@ -2,7 +2,8 @@
   "welcome_tiers": [[200, 1000000], [600, 500000], [800, 250000], [1000, 100000]],
   "referral": {
     "start": "2026-11-24T00:00:00Z",
-    "end": "2027-02-28T23:59:59Z",
+    "end": "2026-12-26T18:11:00Z",
+    "closed": true,
     "spots": 500,
     "reward_referrer": 250000,
     "reward_referred": 250000,
@@ -17,11 +18,17 @@
   "airdrop": {
     "name": "First Buy Match",
     "start": "2026-12-17T01:00:00Z",
+    "end": "2026-12-26T18:11:00Z",
+    "closed": true,
     "budget": 750000000,
     "min_buy": 1000000,
     "cap_per_wallet": 2000000,
     "hold_days": 3,
-    "payout_note_prefix": "falqbit-airdrop:"
+    "payout_note_prefix": "falqbit-airdrop:",
+    "paid_without_note": {
+      "Z34BFDLBLQTENDRCTX7TLPAHLE6KGD433IGNLP7CZKGCLDYC5MQ77L2DTA": 2000000,
+      "UWB2KPH22O3WILY3XC6NBI7KJLZEPAX3CS2E2ICXTEUA5F7YBTX2DITMEA": 2000000
+    }
   },
   "mainnet": {
     "app_id": 3760919863,

@@ -115,8 +115,8 @@ details.lowlist summary, .skipped summary { cursor: pointer; font: 600 12px/1.4 
   <div class="tabs" role="group" aria-label="Reward type">
     <button type="button" id="t-welcome" aria-pressed="true">Welcome drop</button>
     <button type="button" id="t-hold" aria-pressed="false">Hold-to-earn</button>
-    <button type="button" id="t-ref" aria-pressed="false">Referrals</button>
-    <button type="button" id="t-air" aria-pressed="false">First Buy Match</button>
+    <button type="button" id="t-ref" aria-pressed="false" disabled>Referrals · closed</button>
+    <button type="button" id="t-air" aria-pressed="false" disabled>First Buy Match · closed</button>
   </div>
 
   <section class="panel" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
@@ -167,11 +167,13 @@ const tierAmount = (n) => { for (const [upTo, v] of TIERS) if (n < upTo) return 
 const WELCOME_MIN_ALGO = 2_000_000;
 const EXCHANGE_MIN = 100_000 * 1_000_000;  // a funder with 100,000+ ALGO is treated as an exchange
 // Hold-to-earn rules. November 2026 keeps the launch announcement (1%, 62.5M pool);
-// from December 2026: 0.5% of the lowest balance since the 1st, max 500k per wallet, 15M pool, paid on the 25th.
+// December 2026: 0.5% of the lowest balance since the 1st, max 500k per wallet, 15M pool, paid on the 25th.
 const PAY_DAY = 25;
 function holdRules(m) {
   if (m <= "2026-11") return { rate: 100n, pool: 15_000_000n * DEC, perWallet: 500_000n * DEC, lowest: false }; // launch month: 1% of the balance on the 25th (the token started on the 2nd)
-  return { rate: 50n, pool: 15_000_000n * DEC, perWallet: 500_000n * DEC, lowest: true };
+  const R = { rate: 50n, pool: 15_000_000n * DEC, perWallet: 500_000n * DEC, lowest: true };
+  if (m >= "2027-01") R.tiers = [[180, 100n], [90, 75n], [0, 50n]]; // days in a row with 1M+ -> rate, in 0.01%
+  return R;
 }
 const MIN_HOLD = 1_000_000n * DEC;         // hold at least 1,000,000 FALQBIT
 const BATCH = 16;                          // Algorand group limit
@@ -224,7 +226,7 @@ if (!cfg || !cfg.rewards) {
 } else {
   $("foot").innerHTML = `${NETWORKS[net].label}. Token <a href="${c.n.lora}/asset/${cfg.asset_id}" target="_blank" rel="noopener">${cfg.asset_id}</a> · Rewards <a href="${c.n.lora}/account/${cfg.rewards}" target="_blank" rel="noopener">${short(cfg.rewards)}</a>`;
 }
-const EXCLUDE = new Set([cfg?.pool, cfg?.rewards, cfg?.team, cfg?.project, cfg?.app_address, "SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4"].filter(Boolean));
+const EXCLUDE = new Set([cfg?.pool, cfg?.rewards, cfg?.team, cfg?.project, cfg?.app_address, "YW5KDBPXOFQUDLAXBLSTMGB7TH77Y6HUNVVG4FLWYSKKCHLLYYCR5UHXZM", "SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4"].filter(Boolean));
 // Founder wallets: never paid, in any browser. Stored as SHA-256 of the address so the list stays private.
 const FOUNDER_HASHES = new Set([
   // "paste-hash-here",
@@ -770,17 +772,32 @@ async function buildHold() {
     let base = new Map(cand.map(([a, h]) => [a, h.amount]));
     if (R.lowest) base = await lowestSinceFirst(base, [...base.keys()]);
     const eligible = [...base.entries()].filter(([, v]) => v >= MIN_HOLD);
-    let want = eligible.map(([a, v]) => [a, (v * R.rate) / 10000n]);
+    const rateOf = new Map();
+    if (R.tiers) {
+      const now = Date.now() / 1000, todo = eligible.map(([a]) => a); let done = 0;
+      await Promise.all([0, 1, 2, 3].map(async () => {
+        while (todo.length) {
+          const a = todo.pop(), { since } = await refHoldStart(a, MIN_HOLD);
+          // never guess: a wallet whose history can't be read must stop the list, not get the lowest rate
+          if (!since) throw new Error(`Could not read the holding time of ${short(a)}. Press "Check the chain" again.`);
+          const days = Math.floor((now - since) / 86400);
+          rateOf.set(a, R.tiers.find(([d]) => days >= d)[1]);
+          say(`Reading holding times… ${++done} of ${eligible.length}`);
+        }
+      }));
+    }
+    let want = eligible.map(([a, v]) => [a, (v * (rateOf.get(a) || R.rate)) / 10000n]);
     if (R.perWallet) want = want.map(([a, w]) => [a, w > R.perWallet ? R.perWallet : w]);
     const sum = want.reduce((s, [, w]) => s + w, 0n);
     snap = { taken: new Date().toISOString(), scaled: sum > R.pool,
+      tiers: R.tiers ? R.tiers.map(([, r]) => `${[...rateOf.values()].filter((x) => x === r).length} at ${Number(r) / 100}%`).reverse().join(", ") : "",
       rows: want.map(([a, w]) => ({ to: a, amount: (sum > R.pool ? (R.pool * w) / sum : w).toString() })) };
     saveSnap(snap);
   }
   $("b-reset").hidden = false;
   const due = snap.rows.map((r) => ({ to: r.to, amount: BigInt(r.amount) }))
     .filter((r) => r.amount > 0n && !SKIP.has(r.to) && !paid.has(r.to) && hold.has(r.to) && !hold.get(r.to).frozen);
-  $("p-summary").textContent = `Month ${month} · snapshot ${new Date(snap.taken).toLocaleString()} · ${snap.rows.length} eligible wallets${snap.scaled ? " · pool reached, payouts scaled" : ""} · ${paid.size} already paid · ${due.length} to pay now (${fq(due.reduce((s, r) => s + r.amount, 0n))} FALQBIT).`;
+  $("p-summary").textContent = `Month ${month} · snapshot ${new Date(snap.taken).toLocaleString()} · ${snap.rows.length} eligible wallets${snap.tiers ? ` (${snap.tiers})` : ""}${snap.scaled ? " · pool reached, payouts scaled" : ""} · ${paid.size} already paid · ${due.length} to pay now (${fq(due.reduce((s, r) => s + r.amount, 0n))} FALQBIT).`;
   return due;
 }
 
@@ -894,6 +911,7 @@ async function scan() {
 }
 
 function setMode(m) {
+  if (m === "ref" || m === "air") return; // closed 26 Dec 2026
   mode = m; queue = []; render();
   $("t-welcome").setAttribute("aria-pressed", String(m === "welcome"));
   $("t-hold").setAttribute("aria-pressed", String(m === "hold"));
@@ -908,7 +926,7 @@ function setMode(m) {
     $("p-title").textContent = "Hold-to-earn";
     const R = holdRules(month);
     $("p-rules").innerHTML = R.lowest
-      ? `<li>${Number(R.rate) / 100}% of each wallet's lowest balance since the 1st, for wallets with at least ${fq(MIN_HOLD)} FALQBIT.</li><li>Max ${fq(R.perWallet)} FALQBIT per wallet. Monthly pool ${fq(R.pool)} FALQBIT shared by everyone; above it, all payouts shrink in the same proportion.</li><li>Paid on the ${PAY_DAY}th. The list is fixed the first time you check that day.</li><li>Project accounts, the pool and skipped wallets are left out. Transfers carry the note "${NOTE_HOLD}".</li>`
+      ? `<li>${R.tiers ? "0.5%, 0.75% after 90 days in a row with 1M+, or 1% after 180 days," : Number(R.rate) / 100 + "%"} of each wallet's lowest balance since the 1st, for wallets with at least ${fq(MIN_HOLD)} FALQBIT.</li><li>Max ${fq(R.perWallet)} FALQBIT per wallet. Monthly pool ${fq(R.pool)} FALQBIT shared by everyone; above it, all payouts shrink in the same proportion.</li><li>Paid on the ${PAY_DAY}th. The list is fixed the first time you check that day.</li><li>Project accounts, the pool and skipped wallets are left out. Transfers carry the note "${NOTE_HOLD}".</li>`
       : `<li>Launch month: ${Number(R.rate) / 100}% of each balance on the ${PAY_DAY}th, for wallets with at least ${fq(MIN_HOLD)} FALQBIT.</li><li>Max ${fq(R.perWallet)} FALQBIT per wallet. Monthly pool ${fq(R.pool)} FALQBIT shared by everyone; above it, all payouts shrink in the same proportion.</li><li>Pay on the ${PAY_DAY}th. The list is fixed the first time you check and kept for every batch.</li><li>Project accounts, the pool and skipped wallets are left out. Transfers carry the note "${NOTE_HOLD}".</li>`;
   } else if (m === "air") {
     $("p-title").textContent = "First Buy Match";
@@ -921,6 +939,7 @@ function setMode(m) {
 
 // ---- paying --------------------------------------------------------------
 async function payBatch() {
+  if (mode === "ref" || mode === "air") { say("This program is closed. No further payouts.", "err"); return; }
   // "one receiver per batch" is a welcome/hold rule; referrals may legitimately pay the same wallet twice
   // (e.g. referrer side for one referred + friend side for them if they referred someone AND were referred — rare but possible)
   // so we dedupe by (receiver + note) for referrals, and by receiver alone for welcome/hold

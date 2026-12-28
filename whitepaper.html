@@ -77,10 +77,10 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
   <a class="dl" href="./falqbit-whitepaper.pdf" download>Download PDF</a>
 </header>
 
-<div class="kicker">Whitepaper · Version 1.1</div>
+<div class="kicker">Whitepaper · Version 1.2</div>
 <h1>The token only <em>quantum-safe</em> accounts can hold.</h1>
 <p class="lede">FALQBIT is an Algorand Standard Asset that can only be held by accounts secured with Falcon-1024, a post-quantum signature scheme. The rule is enforced on-chain by an immutable contract.</p>
-<p class="meta">4 November 2026 · falqbit.com · ASA ID 3760920399</p>
+<p class="meta">26 December 2026 · falqbit.com · ASA ID 3760920399</p>
 
 <div class="box">
   <ol class="toc">
@@ -161,18 +161,19 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 </ul>
 <h3>Hold-to-earn</h3>
 <ul>
-  <li><strong>0.5% a month</strong> of each wallet's <strong>lowest balance since the 1st</strong> of the month, for wallets holding at least 1,000,000 FALQBIT.</li>
+  <li>A monthly share of each wallet's <strong>lowest balance since the 1st</strong> of the month, for wallets holding at least 1,000,000 FALQBIT.</li>
+  <li>From the January 2027 payout, the rate depends on days in a row with 1,000,000 FALQBIT or more: <strong>0.5%</strong> at the start, <strong>0.75%</strong> after 90 days, <strong>1%</strong> after 180 days. Time held before January 2027 counts. Dropping below 1,000,000 restarts the count.</li>
   <li>Paid on the <strong>25th</strong> of every month, with the note <code>FALQBIT hold YYYY-MM</code>.</li>
   <li>Maximum <strong>500,000 FALQBIT</strong> per wallet per month.</li>
-  <li>The monthly pool is <strong>15,000,000 FALQBIT</strong>, shared by all holders. If everyone's 0.5% adds up to more, every payout shrinks in the same proportion.</li>
-  <li>Launch month (November 2026): <strong>1%</strong> of the balance on the 25th, with the same cap and pool.</li>
-  <li>No staking and nothing to claim. Tokens never leave the holder's wallet. The Rewards account and the Tinyman pool are excluded; all other wallets (including project and team) are eligible.</li>
+  <li>The monthly pool is <strong>15,000,000 FALQBIT</strong>, shared by all holders. If all rewards add up to more, every payout shrinks in the same proportion.</li>
+  <li>Launch month (November 2026): <strong>1%</strong> of the balance on the 25th, with the same cap and pool. December 2026: <strong>0.5%</strong>.</li>
+  <li>No staking and nothing to claim. Tokens never leave the holder's wallet. The pool and the wallets labelled Rewards, Liquidity reserve, Project and Founder on the holders list don't take part. Every other wallet does, including personal wallets of the founder, with the same rules and the same cap.</li>
 </ul>
 <div class="tbl"><table>
-  <tr><th>You hold</th><th>You get per month</th></tr>
-  <tr><td>1,000,000</td><td class="num">5,000</td></tr>
-  <tr><td>10,000,000</td><td class="num">50,000</td></tr>
-  <tr><td>100,000,000 or more</td><td class="num">500,000 (max)</td></tr>
+  <tr><th>You hold</th><th>Start (0.5%)</th><th>90 days (0.75%)</th><th>180 days (1%)</th></tr>
+  <tr><td>1,000,000</td><td class="num">5,000</td><td class="num">7,500</td><td class="num">10,000</td></tr>
+  <tr><td>10,000,000</td><td class="num">50,000</td><td class="num">75,000</td><td class="num">100,000</td></tr>
+  <tr><td>100,000,000</td><td class="num">500,000 (max)</td><td class="num">500,000 (max)</td><td class="num">500,000 (max)</td></tr>
 </table></div>
 <p><strong>How long it lasts.</strong> The Hold-to-earn allocation is 2.5B FALQBIT. Even if the full 15M pool is paid every month, it lasts 166 months, nearly 14 years. Months that pay less make it last longer.</p>
 <div class="box"><strong>Important:</strong> rewards are sent by the project from the public Rewards account. They are not enforced by a smart contract. Every payment is visible on-chain with its note, so anyone can check that the rules above were followed.</div>
@@ -181,7 +182,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 <ol>
   <li><strong>Create a Quantum Account</strong> in Pera Wallet (Add account → Add Quantum Account), or rekey an existing account to a Falcon-1024 key.</li>
   <li><strong>Unlock</strong> it at <a href="https://falqbit.com/unlock">falqbit.com/unlock</a>. Adding the token and unlocking happen in one step.</li>
-  <li><strong>Buy, sell or hold</strong> on <a href="https://falqbit.com/trade">falqbit.com/trade</a>, in the <a href="https://falqbit.com/app.html">FALQBIT app</a> or on <a href="https://app.tinyman.org">Tinyman</a>. All three use the same Tinyman pool. Price and charts are on <a href="https://www.vestige.fi/asset/3760920399">Vestige</a>.</li>
+  <li><strong>Buy, sell or hold</strong> on <a href="https://falqbit.com/trade">falqbit.com/trade</a>, in the <a href="https://falqbit.com/app.html">FALQBIT app</a> or on <a href="https://app.tinyman.org">Tinyman</a>. All three use the same Tinyman pool. Price and charts are on <a href="https://hay.app/asset/3760920399">Haystack</a>.</li>
   <li><strong>Pay and get paid</strong> with QR codes in the app. Every payment is approved in Pera; the app never holds keys.</li>
 </ol>
 <p><strong>Fees.</strong> A Falcon-1024 signature is larger than a classic one, so each transaction costs about three minimum fees, around 0.003 ALGO. Tinyman charges its usual 0.3% swap fee, which goes to liquidity providers.</p>
@@ -230,7 +231,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 </div>
 
 <footer>
-  FALQBIT Whitepaper v1.0 · 2 November 2026<br>
+  FALQBIT Whitepaper v1.2 · 26 December 2026<br>
   <a href="https://falqbit.com">falqbit.com</a> · <a href="https://x.com/FalQbit">@FalQbit on X</a> · <a href="mailto:contact@falqbit.com">contact@falqbit.com</a> · <a href="https://github.com/FalQbit/falqbit.github.io">Source code</a>
 </footer>
 </div>
