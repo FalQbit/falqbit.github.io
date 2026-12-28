@@ -233,7 +233,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     .nw-n.gone text,.nw-n.small text{fill:var(--fg)}
     .nw-n.small text{fill:#120E33}
     .nw-dim{opacity:.1}
-    .nw-card{position:absolute;top:12px;right:12px;width:270px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.4}
+    .nw-card{position:absolute;top:12px;right:12px;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.4}
     .nw-card[hidden]{display:none}
     .nw-card h3{font:500 15px/1.3 var(--mono);letter-spacing:0;padding-right:30px}
     .nw-card .x{position:absolute;top:6px;right:6px;width:36px;height:36px;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
@@ -241,6 +241,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     .nw-card dl div{display:flex;justify-content:space-between;gap:12px}
     .nw-card dt{color:var(--muted)} .nw-card dd{margin:0;text-align:right}
     .nw-card dd button{background:none;border:0;padding:0;color:var(--cyan);font:500 13px var(--mono);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .nw-card dd b{font:600 14px/1.4 var(--mono);color:var(--cyan)}
     .nw-card .lora{display:inline-block;margin-top:12px}
     .nw-note{margin:12px 0 0;font-size:14px;color:var(--muted)}
     @media (max-width:640px){
@@ -251,32 +252,15 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     @media (prefers-reduced-motion:reduce){.nw-n,#nw-edges line{transition:none}}
   </style>
 
-  <div class="lb">
-    <h3>Invite record</h3>
-    <p class="sub">All invites recorded while the program was open, newest first.</p>
-    <p class="sub" id="snapshot-stamp"></p>
-    <div id="loading"><span class="spin"></span>Reading the record…</div>
-    <ul class="refs" id="act-list"></ul>
-    <div class="pgr" id="act-pager" hidden></div>
-  </div>
-
-  <div class="lb">
-    <h3>Invites by wallet</h3>
-    <div class="tblwrap">
-      <table class="board" id="board">
-        <thead><tr><th>#</th><th>Wallet</th><th>Invited</th><th>Still 1M+</th><th>Paid as referrer</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-
-  <p class="note">Invites were written into the unlock transaction and payouts carry a note naming the referral, so this record can be checked against the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. See also the closed <a href="./airdrop.html">First Buy Match</a>.</p>
+  <p class="note" id="loading">Reading the chain…</p>
+  <p class="note" id="snapshot-stamp"></p>
+  <p class="note">Invites were written into the unlock transaction and payouts carry a note naming the referral, so they can be checked against the public <a href="https://lora.algokit.io/mainnet/account/V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q" target="_blank" rel="noopener">Rewards account</a>. See also the closed <a href="./airdrop.html">First Buy Match</a>.</p>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var LORA = "https://lora.algokit.io/mainnet", PAGE = 1, PER_PAGE = 25, CFG = null;
+  var LORA = "https://lora.algokit.io/mainnet", CFG = null;
   function $(id) { return document.getElementById(id); }
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function short(a) { return a.slice(0, 5) + "…" + a.slice(-5); }
@@ -285,15 +269,6 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
   function getJSON(u) { return fetch(u + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
   function stamp(iso) { var m = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60000)); $("snapshot-stamp").textContent = "Balances updated " + (m < 1 ? "just now" : m < 120 ? m + " min ago" : Math.floor(m / 60) + " h ago") + "."; }
   function failed(e) { console.error(e); $("loading").textContent = "The on-chain record couldn't be loaded. Please try again in a few minutes."; }
-  function paged(rows) {
-    $("loading").style.display = "none";
-    var pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)); PAGE = Math.min(PAGE, pages);
-    $("act-list").innerHTML = rows.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE).join("");
-    var p = $("act-pager"); p.hidden = pages < 2; if (p.hidden) return;
-    p.innerHTML = '<button type="button"' + (PAGE === 1 ? " disabled" : "") + '>← Previous</button><span class="pinfo">Page ' + PAGE + " of " + pages + '</span><button type="button"' + (PAGE === pages ? " disabled" : "") + ">Next →</button>";
-    var b = p.querySelectorAll("button"), go = function (d) { PAGE += d; paged(rows); $("act-list").scrollIntoView({ block: "start" }); };
-    b[0].onclick = function () { go(-1); }; b[1].onclick = function () { go(1); };
-  }
   // payouts sent without the program note: listed in falqbit-config.json so they still show as paid
   function applyManual(air) {
     var x = (CFG.airdrop && CFG.airdrop.paid_without_note) || {};
@@ -313,8 +288,8 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     getJSON("./airdrop-snapshot.json").then(applyManual).catch(function () { return null; }).then(function (air) { nwDraw(snap, air); });
   }
   function nwDraw(snap, air) {
-    var MIN = 1e12, N = {}, bal = {}, internal = {};
-    (snap.all_holders || []).forEach(function (h) { if (h.type === "community") bal[h.address] = h.amount; else internal[h.address] = 1; });
+    var MIN = 1e12, N = {}, bal = {}, internal = {}, held = {};
+    (snap.all_holders || []).forEach(function (h) { if (h.since) held[h.address] = h.since; if (h.type === "community") bal[h.address] = h.amount; else internal[h.address] = 1; });
     function node(a) { return N[a] || (N[a] = { a: a, bal: bal[a] || 0, kids: [], by: null, paid: 0 }); }
     Object.keys(bal).forEach(node);
     var edges = (snap.refs || []).filter(function (r) { return !internal[r.referrer] && !internal[r.referred]; });
@@ -330,6 +305,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     ((air && air.buys) || []).forEach(function (b) {
       if (b.paid) { paid += b.paid_amount; if (N[b.addr]) N[b.addr].paid += b.paid_amount; }
     });
+    Object.keys(held).forEach(function (a) { if (N[a]) N[a].since = held[a]; });
     var list = Object.keys(N).map(function (k) { return N[k]; });
     list.forEach(function (n) {
       n.k = n.bal >= MIN ? "strong" : n.bal > 0 ? "small" : "gone";
@@ -423,39 +399,33 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     });
     document.querySelectorAll("#nw-filters button").forEach(function (b) { b.setAttribute("aria-pressed", String(!p && b.dataset.f === f)); });
   }
+  function nwFull(m) { return (m / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  function nwDays(t) { var d = Math.floor((Date.now() / 1000 - t) / 86400); return d < 1 ? "Less than a day" : d + (d === 1 ? " day" : " days"); }
+  // the card opens with the last snapshot, then shows the balance read from the chain at that moment
+  function nwLive(n) {
+    fetch("https://mainnet-api.4160.nodely.dev/v2/accounts/" + n.a + "/assets/3760920399", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { if (NW.pick === n.a && $("nw-bal")) $("nw-bal").textContent = nwFull(j["asset-holding"].amount); })
+      .catch(function () {});
+  }
   function nwPick(a) {
     NW.pick = a; NW.filter = "all"; $("nw-msg").textContent = "";
     var card = $("nw-card"); card.hidden = !a; nwPaint(); if (!a) return;
     var n = NW.N[a], row = function (k, v) { return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"; }, h = "";
     h += row("Status", n.k === "strong" ? "Holding 1M+" : n.k === "small" ? "Holding under 1M" : "No longer holding");
-    if (n.bal) h += row("Balance", nwAmt(n.bal) + " FALQBIT") + row("Rank", "#" + n.rank);
-    if (n.since && n.k === "strong") h += row("1M+ since", new Date(n.since * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) + " · " + Math.floor((Date.now() / 1000 - n.since) / 86400) + "d");
+    if (n.bal) h += row("FALQBIT", '<b id="nw-bal">' + nwFull(n.bal) + "</b>") + row("Rank", "#" + n.rank);
+    if (n.since && n.k === "strong") h += row("1M+ since", new Date(n.since * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })) + row("Time held", nwDays(n.since));
     if (n.by) h += row("Invited by", '<button type="button" data-go="' + n.by + '">' + short(n.by) + "</button>");
     if (n.kids.length) h += row("Invited", n.kids.length + " · " + n.kids.filter(function (k) { return NW.N[k].k === "strong"; }).length + " still 1M+");
     if (n.paid) h += row("Rewards received", nwAmt(n.paid));
     card.innerHTML = '<button type="button" class="x" aria-label="Close wallet details">×</button><h3>' + short(a) + "</h3><dl>" + h + '</dl><a class="lora" target="_blank" rel="noopener" href="https://lora.algokit.io/mainnet/account/' + a + '">View on Lora</a>';
+    if (n.bal) nwLive(n);
     card.querySelector(".x").onclick = function () { nwPick(null); };
     var go = card.querySelector("[data-go]"); if (go) go.onclick = function () { nwPick(go.dataset.go); };
   }
 
-  function row(cls, name, side, sub) { return '<li><i class="st ' + cls + '" aria-hidden="true"></i><span class="rinfo">' + name + '<div class="rsub">' + sub + "</div></span>" + (side || "") + "</li>"; }
-  function renderRecord(snap) {
-    var pr = snap.paid_referrer || {}, pf = snap.paid_referred || {}, by = {};
-    paged(snap.refs.slice().sort(function (a, b) { return b.t - a.t; }).map(function (r) {
-      var n = (pr[r.referred] ? 1 : 0) + (pf[r.referred] ? 1 : 0), st = r.state || {}, held = st.qualStart && !st.below;
-      return row(n ? "paid" : "none", acctLink(r.referred) + ' <span class="muted">invited by ' + acctLink(r.referrer, "rref") + " · " + day(r.t) + "</span>", "",
-        (n === 2 ? "Both sides paid" : n ? "One side paid" : "Not paid") + (held ? " · still holds 1M+" : " · holds under 1M"));
-    }));
-    snap.refs.forEach(function (r) {
-      var x = by[r.referrer] || (by[r.referrer] = { a: r.referrer, n: 0, s: 0, p: 0 }), st = r.state || {};
-      x.n++; if (st.qualStart && !st.below) x.s++; if (pr[r.referred]) x.p += pr[r.referred].amount;
-    });
-    $("board").tBodies[0].innerHTML = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n || b.s - a.s; }).map(function (x, i) {
-      return '<tr><td class="pos">' + (i + 1) + "</td><td>" + acctLink(x.a) + "</td><td>" + x.n + "</td><td>" + x.s + '</td><td class="amt">' + fmt(x.p) + "</td></tr>";
-    }).join("");
-  }
   getJSON("./falqbit-config.json").then(function (c) { CFG = c; return getJSON("./referrals-snapshot.json"); }).then(function (snap) {
-    stamp(snap.updated_at); renderRecord(snap); renderNetwork(snap);
+    stamp(snap.updated_at); $("loading").hidden = true; renderNetwork(snap);
   }).catch(failed);
 })();
 </script>
