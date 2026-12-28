@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FALQBIT Network</title>
-<meta name="description" content="Every community wallet holding FALQBIT and every invite recorded on-chain. The referral program is closed.">
+<meta name="description" content="Every community wallet holding FALQBIT today, from on-chain data. The referral program is closed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -160,14 +160,14 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
 
   <p class="eyebrow">Community network</p>
   <h1 class="hero">The FALQBIT <em>network.</em></h1>
-  <p class="lede">Every community wallet holding FALQBIT, and every invite recorded on-chain. <b>The referral program closed on 26 December 2026.</b> New invites are no longer recorded and no further payouts will be made.</p>
+  <p class="lede">Every community wallet that holds FALQBIT right now. Lines connect holders who joined through an invite. <b>The referral program closed on 26 December 2026.</b> New invites are no longer recorded and no further payouts will be made.</p>
 
   <!-- THE NETWORK · every holder and every on-chain invite -->
   <section class="network-wrap" id="network" aria-labelledby="nw-title">
     <div class="nw-head">
       <div>
         <p class="nw-eyebrow">From on-chain data</p>
-        <h2 class="nw-title" id="nw-title">Who joined. <em>Who stayed.</em></h2>
+        <h2 class="nw-title" id="nw-title">Who holds FALQBIT <em>today.</em></h2>
       </div>
       <form class="nw-search" id="nw-search" role="search">
         <label class="nw-sr" for="nw-q">Find a wallet</label>
@@ -186,7 +186,6 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
       <button type="button" data-f="all" aria-pressed="true">All <b></b></button>
       <button type="button" data-f="strong" aria-pressed="false"><i class="d strong"></i>Holding 1M+ <b></b></button>
       <button type="button" data-f="small" aria-pressed="false"><i class="d small"></i>Under 1M <b></b></button>
-      <button type="button" data-f="gone" aria-pressed="false"><i class="d gone"></i>No longer holding <b></b></button>
     </div>
     <p class="nw-msg" id="nw-msg" role="status"></p>
     <div class="nw-stage">
@@ -277,7 +276,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
   }
 
   /* ---- The Network: every holder, every on-chain invite ---- */
-  var NW = null;
+  var NW = null, NW_OWN = {"SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4": 1, "YW5KDBPXOFQUDLAXBLSTMGB7TH77Y6HUNVVG4FLWYSKKCHLLYYCR5UHXZM": 1}; // founder and liquidity reserve
   function nwAmt(m) {
     if (m >= 1e12) return (m / 1e12).toFixed(m >= 1e14 ? 0 : 2) + "M";
     if (m >= 1e9) return (m / 1e9).toFixed(0) + "K";
@@ -289,7 +288,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
   }
   function nwDraw(snap, air) {
     var MIN = 1e12, N = {}, bal = {}, internal = {}, held = {};
-    (snap.all_holders || []).forEach(function (h) { if (h.since) held[h.address] = h.since; if (h.type === "community") bal[h.address] = h.amount; else internal[h.address] = 1; });
+    (snap.all_holders || []).forEach(function (h) { if (h.since) held[h.address] = h.since; if (h.type === "community" && !NW_OWN[h.address]) bal[h.address] = h.amount; else internal[h.address] = 1; });
     function node(a) { return N[a] || (N[a] = { a: a, bal: bal[a] || 0, kids: [], by: null, paid: 0 }); }
     Object.keys(bal).forEach(node);
     var edges = (snap.refs || []).filter(function (r) { return !internal[r.referrer] && !internal[r.referred]; });
@@ -310,9 +309,10 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     list.forEach(function (n) {
       n.k = n.bal >= MIN ? "strong" : n.bal > 0 ? "small" : "gone";
       n.r = n.bal > 0 ? Math.max(4, Math.min(21, 4 + 2.6 * Math.log(1 + n.bal / MIN) / Math.LN2)) : 4.5;
-      if (n.kids.length > 1) n.r = Math.max(n.r, 9);
+      if (n.kids.filter(function (k) { return N[k] && N[k].bal > 0; }).length > 1) n.r = Math.max(n.r, 9);
     });
     list.slice().sort(function (x, y) { return y.bal - x.bal; }).forEach(function (n, i) { n.rank = n.bal ? i + 1 : 0; });
+    list = list.filter(function (n) { return n.k !== "gone"; }); // the map shows current holders only
     var c = { all: list.length, strong: 0, small: 0, gone: 0 };
     list.forEach(function (n) { c[n.k]++; });
     $("nw-holders").textContent = fmt(c.strong + c.small);
@@ -324,15 +324,18 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
       b.querySelector("b").textContent = c[b.dataset.f];
       b.onclick = function () { nwFilter(b.dataset.f); };
     });
-    NW = { N: N, list: list, edges: edges, filter: "all", pick: null };
+    var live = edges.filter(function (r) { return N[r.referrer].k !== "gone" && N[r.referred].k !== "gone"; });
+    live.forEach(function (r) { N[r.referrer].vis = (N[r.referrer].vis || 0) + 1; });
+    NW = { N: N, list: list, edges: live, filter: "all", pick: null };
     nwLayout();
     $("nw-search").onsubmit = function (e) {
       e.preventDefault();
       var q = $("nw-q").value.trim().toUpperCase(); if (!q) return;
+      if (N[q] && N[q].k === "gone") { nwPick(null); $("nw-msg").textContent = "This wallet doesn't hold FALQBIT at the moment."; return; }
       var hit = N[q] ? [N[q]] : q.length >= 4 ? list.filter(function (n) { return n.a.indexOf(q) === 0 || n.a.slice(-q.length) === q; }) : [];
       if (hit.length === 1) { nwPick(hit[0].a); return; }
       nwPick(null);
-      $("nw-msg").textContent = hit.length ? hit.length + " wallets match. Add more characters." : "No holder or invited wallet matches that address.";
+      $("nw-msg").textContent = hit.length ? hit.length + " wallets match. Add more characters." : "No current holder matches that address.";
     };
     var narrow = innerWidth < 640;
     addEventListener("resize", function () { if ((innerWidth < 640) !== narrow) { narrow = !narrow; nwLayout(); } });
@@ -380,7 +383,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     $("nw-nodes").innerHTML = L.map(function (n) {
       return '<g class="nw-n ' + n.k + '" data-a="' + n.a + '" transform="translate(' + n.x.toFixed(1) + "," + n.y.toFixed(1) + ')"><circle class="hit" r="' + Math.max(11, n.r) + '"/><circle class="c" r="' + n.r.toFixed(1) + '"/>'
         + '<circle class="sel" r="' + (n.r + 5).toFixed(1) + '"/>'
-        + (n.kids.length > 1 ? "<text>" + n.kids.length + "</text>" : "") + "</g>";
+        + (n.vis > 1 ? "<text>" + n.vis + "</text>" : "") + "</g>";
     }).join("");
     $("nw-svg").onclick = function (e) { var g = e.target.closest(".nw-n"); nwPick(g ? g.dataset.a : null); };
     nwPaint();
@@ -415,7 +418,7 @@ a.raddr:hover,a.rref:hover{color:var(--fg);text-decoration-color:currentColor}
     h += row("Status", n.k === "strong" ? "Holding 1M+" : n.k === "small" ? "Holding under 1M" : "No longer holding");
     if (n.bal) h += row("FALQBIT", '<b id="nw-bal">' + nwFull(n.bal) + "</b>") + row("Rank", "#" + n.rank);
     if (n.since && n.k === "strong") h += row("1M+ since", new Date(n.since * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })) + row("Time held", nwDays(n.since));
-    if (n.by) h += row("Invited by", '<button type="button" data-go="' + n.by + '">' + short(n.by) + "</button>");
+    if (n.by) h += row("Invited by", NW.N[n.by].k === "gone" ? short(n.by) : '<button type="button" data-go="' + n.by + '">' + short(n.by) + "</button>");
     if (n.kids.length) h += row("Invited", n.kids.length + " · " + n.kids.filter(function (k) { return NW.N[k].k === "strong"; }).length + " still 1M+");
     if (n.paid) h += row("Rewards received", nwAmt(n.paid));
     card.innerHTML = '<button type="button" class="x" aria-label="Close wallet details">×</button><h3>' + short(a) + "</h3><dl>" + h + '</dl><a class="lora" target="_blank" rel="noopener" href="https://lora.algokit.io/mainnet/account/' + a + '">View on Lora</a>';
