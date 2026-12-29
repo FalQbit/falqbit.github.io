@@ -1706,40 +1706,6 @@ body { background-image: none; }
         <span class="lock on">Unlocked</span>
       </article>
     </div>
-    <div class="guide" id="guide">
-      <video id="guide-v" controls playsinline preload="none" poster="./falqbit-guide.jpg" width="720" height="1280" aria-label="Video guide: from zero to FALQBIT"><source src="./falqbit-guide.mp4" type="video/mp4"></video>
-      <div>
-        <h3>Watch the full guide</h3>
-        <p>Every step on a real phone, in under 2 minutes. Pick where to start:</p>
-        <div class="guide-steps">
-          <button type="button" data-t="2.5"><b>0:02</b> Create a Quantum Account</button>
-          <button type="button" data-t="25.5"><b>0:25</b> Unlock FALQBIT</button>
-          <button type="button" data-t="55"><b>0:55</b> Buy with ALGO</button>
-          <button type="button" data-t="74"><b>1:14</b> Find it on Tinyman and Haystack</button>
-        </div>
-        <p class="muted">Never share your recovery phrase. Nobody from FALQBIT will ask for it.</p>
-      </div>
-    </div>
-    <style>
-      .guide { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; margin-top: 32px; }
-      .guide video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 22px; border: 1px solid rgba(63,224,208,.45); background: #0A0F1E; }
-      .guide h3 { font-size: 26px; margin: 0 0 10px; } .guide p { margin: 0; max-width: 52ch; }
-      .guide-steps { display: grid; gap: 10px; margin: 20px 0; max-width: 440px; }
-      .guide-steps button { display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 10px 16px; text-align: left; font: inherit; color: inherit; background: rgba(63,224,208,.07); border: 1px solid rgba(63,224,208,.28); border-radius: 12px; cursor: pointer; }
-      .guide-steps button:hover { background: rgba(63,224,208,.16); } .guide-steps b { color: var(--cyan); font-variant-numeric: tabular-nums; }
-      @media (max-width: 760px) { .guide { grid-template-columns: 1fr; gap: 24px; } .guide video { max-width: 300px; margin: 0 auto; } }
-    </style>
-    <script>
-      document.querySelectorAll(".guide-steps button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var v = document.getElementById("guide-v"), t = +b.dataset.t;
-          var go = function () { v.currentTime = t; };
-          if (v.readyState) go(); else v.addEventListener("loadedmetadata", go, { once: true });
-          var p = v.play(); if (p) p.catch(function () {});
-          v.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        });
-      });
-    </script>
   </section>
 
   <section class="sec reveal" id="rewards" aria-labelledby="h-rewards">
@@ -1810,6 +1776,44 @@ body { background-image: none; }
       <a class="venue" href="https://perawallet.app/" target="_blank" rel="noopener"><span class="vicon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><span class="role">Wallet</span><span class="name">Pera ↗</span><p>Create a Quantum Account, hold and send</p></a>
       <a class="venue" href="https://hay.app/asset/3760920399" target="_blank" rel="noopener"><span class="vicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="role">Charts</span><span class="name">Haystack ↗</span><p>Price chart, live trades and holders</p></a>
     </div>
+  </section>
+
+  <section class="sec reveal" id="guide" aria-labelledby="h-guide">
+    <div class="guide">
+      <video id="guide-v" controls playsinline preload="none" poster="./falqbit-guide.jpg" width="720" height="1280" aria-label="Video guide: from zero to FALQBIT"><source src="./falqbit-guide.mp4" type="video/mp4"></video>
+      <div>
+        <p class="eyebrow">Video guide</p>
+        <h2 id="h-guide">Watch how it works.</h2>
+        <p>Every step on a real phone, in under 2 minutes. Pick where to start:</p>
+        <div class="guide-steps">
+          <button type="button" data-t="2.5"><b>0:02</b> Create a Quantum Account</button>
+          <button type="button" data-t="25.5"><b>0:25</b> Unlock FALQBIT</button>
+          <button type="button" data-t="55"><b>0:55</b> Buy with ALGO</button>
+          <button type="button" data-t="74"><b>1:14</b> Find it on Tinyman and Haystack</button>
+        </div>
+        <p class="muted">Never share your recovery phrase. Nobody from FALQBIT will ask for it.</p>
+      </div>
+    </div>
+    <style>
+      .guide { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; }
+      .guide video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 22px; border: 1px solid rgba(63,224,208,.45); background: #0A0F1E; }
+      .guide h2 { margin: 0 0 12px; } .guide p:not(.eyebrow) { margin: 0; max-width: 52ch; }
+      .guide-steps { display: grid; gap: 10px; margin: 20px 0; max-width: 440px; }
+      .guide-steps button { display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 10px 16px; text-align: left; font: inherit; color: inherit; background: rgba(63,224,208,.07); border: 1px solid rgba(63,224,208,.28); border-radius: 12px; cursor: pointer; }
+      .guide-steps button:hover { background: rgba(63,224,208,.16); } .guide-steps b { color: var(--cyan); font-variant-numeric: tabular-nums; }
+      @media (max-width: 760px) { .guide { grid-template-columns: 1fr; gap: 24px; } .guide video { max-width: 300px; margin: 0 auto; } }
+    </style>
+    <script>
+      document.querySelectorAll(".guide-steps button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = document.getElementById("guide-v"), t = +b.dataset.t;
+          var go = function () { v.currentTime = t; };
+          if (v.readyState) go(); else v.addEventListener("loadedmetadata", go, { once: true });
+          var p = v.play(); if (p) p.catch(function () {});
+          v.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      });
+    </script>
   </section>
 
   <section class="sec reveal" id="app" aria-labelledby="h-app">
