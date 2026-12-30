@@ -65,7 +65,13 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
   h2 .n { display: inline; margin-right: 10px; }
   .box, table, .formula { break-inside: avoid; }
   a { text-decoration: none; }
-  @page { size: A4; margin: 18mm 16mm; }
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-right { content: counter(page) " / " counter(pages); font: 500 8pt "IBM Plex Mono", monospace; color: #4A5573; } @bottom-left { content: "FALQBIT Whitepaper v1.3"; font: 500 8pt "IBM Plex Mono", monospace; color: #4A5573; } }
+  #supply, #roadmap, #risks { break-before: page; margin-top: 0; }
+  body::before, body::after, .fx-stream, canvas { display: none !important; }
+  * { animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-shadow: none !important; filter: none !important; }
+  .box.warn { break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  li, tr, p { break-inside: avoid; } table { break-inside: auto; } .tbl { overflow: visible; }
+  footer { break-inside: avoid; }
 }
 </style>
 <link rel="stylesheet" href="./fxu.css">
@@ -77,10 +83,10 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
   <a class="dl" href="./falqbit-whitepaper.pdf" download>Download PDF</a>
 </header>
 
-<div class="kicker">Whitepaper · Version 1.2</div>
+<div class="kicker">Whitepaper · Version 1.3</div>
 <h1>The token only <em>quantum-safe</em> accounts can hold.</h1>
 <p class="lede">FALQBIT is an Algorand Standard Asset that can only be held by accounts secured with Falcon-1024, a post-quantum signature scheme. The rule is enforced on-chain by an immutable contract.</p>
-<p class="meta">26 December 2026 · falqbit.com · ASA ID 3760920399</p>
+<p class="meta">30 December 2026 · falqbit.com · ASA ID 3760920399</p>
 
 <div class="box">
   <ol class="toc">
@@ -88,6 +94,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
     <li><a href="#solution">The solution</a></li>
     <li><a href="#how">How it works</a></li>
     <li><a href="#token">Token facts</a></li>
+    <li><a href="#supply">Supply and accounts</a></li>
     <li><a href="#rewards">Rewards</a></li>
     <li><a href="#trade">Joining and trading</a></li>
     <li><a href="#security">Security and limits</a></li>
@@ -98,7 +105,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 
 <h2 id="problem"><span class="n">01</span>The problem</h2>
 <p>Almost every crypto wallet today is protected by elliptic-curve signatures such as Ed25519 or ECDSA. They are secure against today's computers. A large enough quantum computer running Shor's algorithm could derive a private key from a public key, and then sign transactions as the owner.</p>
-<p>Nobody knows when such a machine will exist. But public keys stay on-chain forever, and standards bodies are already moving: NIST selected Falcon as a post-quantum signature standard, and governments have set migration deadlines for critical systems around 2030. Assets that cannot move to post-quantum keys will be the easiest to attack.</p>
+<p>Nobody knows when such a machine will exist. But public keys stay on-chain forever, and standards bodies are already moving: NIST selected Falcon for standardization as a post-quantum signature, and governments have set migration deadlines for critical systems around 2030. Assets that cannot move to post-quantum keys will be the easiest to attack.</p>
 <p>Algorand added Falcon-1024 accounts to its MainNet, and wallets such as Pera now let anyone create a <strong>Quantum Account</strong>. What was missing was a reason to use one.</p>
 
 <h2 id="solution"><span class="n">02</span>The solution</h2>
@@ -106,7 +113,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 <ul>
   <li><strong>For users</strong>, it is a simple, practical reason to move to a Quantum Account, with rewards for doing it.</li>
   <li><strong>For Algorand</strong>, it is a live, public showcase of post-quantum accounts being used every day.</li>
-  <li><strong>For everyone</strong>, the rules are code: no admin, no clawback, no way to change them later.</li>
+  <li><strong>For everyone</strong>, the token's rules are code: no admin, no clawback, no way to change them later. Rewards are separate: the project runs them, and their rules can change (section 6).</li>
 </ul>
 
 <h2 id="how"><span class="n">03</span>How it works</h2>
@@ -140,25 +147,35 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 </table></div>
 
 <h2 id="supply"><span class="n">05</span>Supply and accounts</h2>
-<p>The total supply is <strong>10,000,000,000 FALQBIT</strong>, minted once at launch. There is no manager, no minting and no clawback. Every project account is a public Falcon-1024 Quantum Account — balances can be checked live on the <a href="https://falqbit.com/#holders">supply dashboard</a> or on any Algorand explorer.</p>
+<p>The total supply is <strong>10,000,000,000 FALQBIT</strong>, minted once at launch. There is no manager, no minting and no clawback. Balances can be checked live on the <a href="https://falqbit.com/#holders">supply dashboard</a> or on any Algorand explorer.</p>
 <div class="tbl"><table>
   <tr><th>Account</th><th>Address</th></tr>
   <tr><td>Project (creator, reserve, liquidity)</td><td class="mono">OCAF6EHCGLZ3SJDE54SL2TBKNDLIQAUQDM6CAFQAFZ7LNLERA4SBY73YIU</td></tr>
-  <tr><td>Rewards (hold-to-earn + welcome)</td><td class="mono">V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q</td></tr>
-  <tr><td>Team</td><td class="mono">XMKDQFY55TLREPRIUG3WLWPUPKFW33WPV7GZF6U22EWOXYWHLKTPGBDT7Q</td></tr>
+  <tr><td>Rewards (hold-to-earn)</td><td class="mono">V4J46SMHHEJHXRKXHA6MJKWFJMZIXQSMBPU5UC7W6BRUEYYB3SF7CPTC2Q</td></tr>
+  <tr><td>Liquidity reserve</td><td class="mono">YW5KDBPXOFQUDLAXBLSTMGB7TH77Y6HUNVVG4FLWYSKKCHLLYYCR5UHXZM</td></tr>
+  <tr><td>Founder</td><td class="mono">SYRON5PUM6MQVP3IPMPGV2GHHLDNVC45KDMZEKJ7ACFHW4FH3ZLXH7SMP4</td></tr>
+  <tr><td>Founder</td><td class="mono">XMKDQFY55TLREPRIUG3WLWPUPKFW33WPV7GZF6U22EWOXYWHLKTPGBDT7Q</td></tr>
   <tr><td>Tinyman v2 pool</td><td class="mono">CEQH5WNK3VFUVGZ6WET7GO2JLZVYY7BDPCN74LGWEUWC5WCMPYU7M7VCIA</td></tr>
 </table></div>
+<h3>Who holds the supply</h3>
+<div class="bar" role="img" aria-label="Founder and project 63%, Tinyman pool 29%, everyone else 8%"><span style="width:63%;background:var(--violet)"></span><span style="width:29%;background:var(--cyan)"></span><span style="width:8%;background:#E0A83E"></span></div>
+<div class="tbl"><table>
+  <tr><th>On 30 December 2026</th><th style="text-align:right">FALQBIT</th><th style="text-align:right">Share</th></tr>
+  <tr><td><i class="sw" style="background:var(--violet)"></i>Founder and project</td><td class="num">about 6.29B</td><td class="num">63%</td></tr>
+  <tr><td><i class="sw" style="background:var(--cyan)"></i>Tinyman v2 pool</td><td class="num">about 2.92B</td><td class="num">29%</td></tr>
+  <tr><td><i class="sw" style="background:#E0A83E"></i>Everyone else</td><td class="num">about 0.79B</td><td class="num">8%</td></tr>
+</table></div>
+<p>The founder's share adds up everything one person controls: the Project, Rewards, Liquidity reserve and Founder accounts above, plus personal wallets. Most of the liquidity in the pool also comes from the founder. <strong>None of it is locked by a contract today.</strong> See the risks in section 10.</p>
 <p class="muted">There was no presale, no private sale and no token sale other than the public Tinyman pool.</p>
 
 <h2 id="rewards"><span class="n">06</span>Rewards</h2>
-<h3>Welcome drop</h3>
+<h3>Welcome drop (finished)</h3>
+<p>The first 1,000 quantum accounts that unlocked received a free drop, with no purchase needed. All 1,000 places have been filled and paid, so new accounts no longer receive one.</p>
 <ul>
-  <li>A free drop for the first <strong>1,000</strong> quantum accounts that unlock. No purchase needed. The earlier you join, the more you get:
-    <ul><li>Accounts 1–200: <strong>1,000,000 FALQBIT</strong></li><li>201–600: <strong>500,000</strong></li><li>601–800: <strong>250,000</strong></li><li>801–1,000: <strong>100,000</strong></li></ul>
-    Accounts 201–1,000 (270M FALQBIT in total) are funded from the project reserve.</li>
-  <li>One per person. The account must hold at least <strong>2 ALGO</strong> on payout day; accounts below that are skipped and can receive it in a later round.</li>
-  <li>Paid in rounds from the Rewards account, with the note <code>FALQBIT welcome</code>. Accounts that look like duplicates of the same person may be excluded.</li>
+  <li>Accounts 1–200: <strong>1,000,000 FALQBIT</strong> each; 201–600: <strong>500,000</strong>; 601–800: <strong>250,000</strong>; 801–1,000: <strong>100,000</strong>.</li>
+  <li>Every payment came from a public project account and can be checked on-chain.</li>
 </ul>
+<p>The referral program and the First Buy Match closed on 26 December 2026.</p>
 <h3>Hold-to-earn</h3>
 <ul>
   <li>A monthly share of each wallet's <strong>lowest balance since the 1st</strong> of the month, for wallets holding at least 1,000,000 FALQBIT.</li>
@@ -170,13 +187,13 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
   <li>No staking and nothing to claim. Tokens never leave the holder's wallet. The pool and the wallets labelled Rewards, Liquidity reserve, Project and Founder on the holders list don't take part. Every other wallet does, including personal wallets of the founder, with the same rules and the same cap.</li>
 </ul>
 <div class="tbl"><table>
-  <tr><th>You hold</th><th>Start (0.5%)</th><th>90 days (0.75%)</th><th>180 days (1%)</th></tr>
+  <tr><th>You hold</th><th style="text-align:right">Start (0.5%)</th><th style="text-align:right">90 days (0.75%)</th><th style="text-align:right">180 days (1%)</th></tr>
   <tr><td>1,000,000</td><td class="num">5,000</td><td class="num">7,500</td><td class="num">10,000</td></tr>
   <tr><td>10,000,000</td><td class="num">50,000</td><td class="num">75,000</td><td class="num">100,000</td></tr>
   <tr><td>100,000,000</td><td class="num">500,000 (max)</td><td class="num">500,000 (max)</td><td class="num">500,000 (max)</td></tr>
 </table></div>
-<p><strong>How long it lasts.</strong> The Hold-to-earn allocation is 2.5B FALQBIT. Even if the full 15M pool is paid every month, it lasts 166 months, nearly 14 years. Months that pay less make it last longer.</p>
-<div class="box"><strong>Important:</strong> rewards are sent by the project from the public Rewards account. They are not enforced by a smart contract. Every payment is visible on-chain with its note, so anyone can check that the rules above were followed.</div>
+<p><strong>How long it lasts.</strong> The Rewards account held about 2.32B FALQBIT on 30 December 2026. If the full 15M pool were paid every month, that would last about 154 months, almost 13 years. Months that pay less make it last longer.</p>
+<div class="box"><strong>Important:</strong> rewards are sent by the project from the public Rewards account. They are not enforced by a smart contract. Every payment is visible on-chain with its note, so anyone can check that the rules above were followed. The project can change these rules. They last changed in December 2026.</div>
 
 <h2 id="trade"><span class="n">07</span>Joining and trading</h2>
 <ol>
@@ -195,10 +212,12 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
   <li><strong>No clawback.</strong> Nobody can take tokens out of an account, not even the creator.</li>
   <li><strong>No admin key.</strong> The freeze role is a public contract.</li>
   <li><strong>Immutable.</strong> The gate cannot be updated or deleted, the token has no manager, and the approver role is renounced.</li>
-  <li><strong>Open source.</strong> The gate is under 200 lines of Algorand Python, published with its compiled program and ABI. An independent automated review found no way for a classic account to unlock. There has been <strong>no professional audit</strong> yet.</li>
+  <li><strong>Open source.</strong> The gate is under 200 lines of Algorand Python, published with its compiled program and ABI. An automated review found no way for a classic account to unlock. The contract has also been discussed in public with developers from the Algorand community, and that feedback led to the off-curve note below. There has been <strong>no professional audit</strong> yet.</li>
 </ul>
 <h3>What FALQBIT does not solve</h3>
 <ul>
+  <li><strong>Off-curve addresses.</strong> The gate proves that a Falcon-1024 key controls the account, but it accepts any salt. With an unusual salt, a Falcon address can also be a valid Ed25519 point, which a future quantum computer might attack. The standard way of choosing the salt avoids this. On 30 December 2026 we checked the 133 addresses holding FALQBIT and found none affected. The gate cannot be updated to enforce it.</li>
+  <li><strong>Falcon-1024 only.</strong> Algorand is preparing more account types, such as Falcon-512, ML-DSA and hybrid accounts. The gate does not recognize them. An account of another type can hold FALQBIT only if it is rekeyed to a Falcon-1024 key.</li>
   <li><strong>Consensus.</strong> Algorand's accounts can be post-quantum, but block voting still uses classical keys. Post-quantum consensus is on Algorand's own roadmap.</li>
   <li><strong>Relocking is after the fact.</strong> An account that rekeys back to classic stays unlocked until someone calls relock.</li>
   <li><strong>Code-controlled addresses.</strong> Pool and application addresses are hashes, not keys. Their long-term quantum safety depends on Algorand's protocol, not on this contract.</li>
@@ -209,10 +228,10 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 <p>FALQBIT starts as a token. The goal is to become a simple way to <strong>use</strong> post-quantum money every day. The phases below are plans, not promises, and have no fixed dates.</p>
 <div class="tbl"><table>
   <tr><th>Phase</th><th>Goal</th></tr>
-  <tr><td>Done</td><td>TestNet rehearsal, MainNet launch, gate contract, Tinyman pool, unlock page, rewards live, deeper liquidity, this whitepaper, <strong>verified ASA on Pera</strong> (4 November 2026), <strong>swaps with ALGO or USDC on falqbit.com/trade</strong>, <strong>FALQBIT app</strong> (wallet, swaps and QR payments, installed from the browser).</td></tr>
-  <tr><td>Now</td><td>Logo on Tinyman and Vestige, listing in Algorand project directories, official community channels on Telegram.</td></tr>
-  <tr><td>Next</td><td><strong>Shop mode</strong> in the app: prices shown in local currency, payments by QR, and shops able to receive USDC.</td></tr>
-  <tr><td>Later</td><td>First shops and services accepting FALQBIT. Listings on trackers such as CoinGecko, and more wallets and explorers.</td></tr>
+  <tr><td>Done</td><td>TestNet rehearsal, MainNet launch, gate contract, Tinyman pool, unlock page, rewards live, deeper liquidity, this whitepaper, <strong>verified ASA on Pera</strong> (4 November 2026), <strong>swaps with ALGO or USDC on falqbit.com/trade</strong>, <strong>FALQBIT app</strong> (wallet, swaps and QR payments, installed from the browser), welcome drop completed, rewards calculator, video guide, community on Telegram and Discord.</td></tr>
+  <tr><td>Now</td><td>Listing in Algorand project directories, more wallets and explorers.</td></tr>
+  <tr><td>Next</td><td><strong>Reward history</strong> in the app. <strong>Shop mode</strong>: prices shown in local currency, payments by QR, and shops able to receive USDC.</td></tr>
+  <tr><td>Later</td><td>First shops and services accepting FALQBIT. Listings on trackers such as CoinGecko.</td></tr>
   <tr><td>Future</td><td><strong>Spend anywhere</strong>: swap FALQBIT to USDC on falqbit.com, then use a crypto card from any <strong>licensed</strong> provider that accepts USDC. No partnership is needed, and FALQBIT never acts as a payment institution itself.</td></tr>
 </table></div>
 
@@ -221,8 +240,10 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 <p><strong>FALQBIT is not an investment product.</strong> It gives no right to profits, dividends, interest, governance or redemption, and nothing in this document is financial advice or a promise of returns.</p>
 <ul>
   <li><strong>Price risk.</strong> The price is set only by the market and can fall to zero. Liquidity is small and prices can move sharply.</li>
+  <li><strong>Concentration risk.</strong> The founder controls about 63% of the supply. A large sale would move the price sharply.</li>
+  <li><strong>Liquidity risk.</strong> The liquidity is not locked. Most of it belongs to the founder and could be withdrawn, which would make it hard to sell.</li>
   <li><strong>Smart contract risk.</strong> The gate is immutable and has not been professionally audited. A bug could not be fixed.</li>
-  <li><strong>Reward risk.</strong> Rewards depend on the project continuing to send them. They can shrink when many people hold.</li>
+  <li><strong>Reward risk.</strong> Rewards depend on the project continuing to send them. Their rules can change, and they can shrink when many people hold.</li>
   <li><strong>Key risk.</strong> Losing a recovery phrase means losing the tokens. Nobody can recover them.</li>
   <li><strong>Technology risk.</strong> Post-quantum cryptography and Algorand's Falcon accounts are new. Wallet or protocol changes could affect how FALQBIT works.</li>
   <li><strong>Regulatory risk.</strong> Crypto-asset rules, including the EU's MiCA regulation, keep changing and could affect how FALQBIT can be offered, listed or used in some countries.</li>
@@ -231,8 +252,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
 </div>
 
 <footer>
-  FALQBIT Whitepaper v1.2 · 26 December 2026<br>
-  <a href="https://falqbit.com">falqbit.com</a> · <a href="https://x.com/FalQbit">@FalQbit on X</a> · <a href="mailto:contact@falqbit.com">contact@falqbit.com</a> · <a href="https://github.com/FalQbit/falqbit.github.io">Source code</a>
+  FALQBIT Whitepaper v1.3 · 30 December 2026<br>
+  <a href="https://falqbit.com">falqbit.com</a> · <a href="https://x.com/FalQbit">@FalQbit on X</a> · <a href="https://t.me/falqbit">Telegram</a> · <a href="https://discord.gg/6UeSTjyjz">Discord</a> · <a href="mailto:contact@falqbit.com">contact@falqbit.com</a> · <a href="https://github.com/FalQbit/falqbit.github.io">Source code</a>
 </footer>
 </div>
 <script src="./fx.js" defer></script>

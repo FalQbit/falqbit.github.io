@@ -2,7 +2,7 @@
 
 The first Algorand token that only post-quantum (Falcon-1024) accounts can hold.
 
-Site: https://falqbit.com · X: https://x.com/FalQbit
+Site: https://falqbit.com · X: https://x.com/FalQbit · Telegram: https://t.me/falqbit · Discord: https://discord.gg/6UeSTjyjz
 
 ## Live on Algorand MainNet
 
@@ -34,4 +34,4 @@ Compiled approval program SHA-256: `f14801163a468bc7e990531cd866dd21fe69a6f5d0b7
 
 ## Limits
 
-Algorand consensus is not post-quantum yet (roadmap 2027). Relocking is after the fact. No professional audit yet.
+Algorand consensus is not post-quantum yet (roadmap 2027). Relocking is after the fact. The gate proves Falcon-1024 control but does not check that the address is off the Ed25519 curve. Only Falcon-1024 keys are recognized (not Falcon-512, ML-DSA or hybrid accounts). No professional audit yet.
